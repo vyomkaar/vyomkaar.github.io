@@ -11,8 +11,8 @@ GAMES = {'chhaap': SITE.parent / 'games' / '01-chhaap'}
 SKIP = {'.git', '_dev', '.gitignore', 'README.md', '.wt', 'node_modules'}
 KEEP_MD = {'CREDITS.md'}
 
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; "
-       "font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; "
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; "
+       "font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; "
        "worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
 
 

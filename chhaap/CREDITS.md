@@ -9,10 +9,10 @@ Vyomkaar. Design, story, code, art and sound were made for this game.
 - **All illustration is drawn in code** (Canvas2D) in a block-print style. There are no image files and no third-party art.
 - **All sound and music is synthesised in code** with the Web Audio API. There are no samples and no third-party recordings. The music is original.
 
-## Fonts (SIL Open Font License 1.1, served by Google Fonts)
+## Fonts (SIL Open Font License 1.1, self-hosted; licence texts in `fonts/`)
 - **Rozha One** by Indian Type Foundry
 - **Mukta** by Ek Type
-- **Martel** by Indian Type Foundry
+- **Martel** by Dan Reynolds, based on Merriweather by Sorkin Type
 
 ## The craft
 This game is a tribute to the hand block printers of **Bagru** and **Sanganer** in Rajasthan, and to the communities whose work it depicts:
