@@ -1,0 +1,23 @@
+/* Vyomkaar · home page */
+:root { --paper: #F6EFE0; --ink: #2E2A26; --ink2: #5A4A3A; --red: #A23B2A; --dark: #1d1511; --rule: #D9CCB2; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.6 'Mukta', system-ui, sans-serif; }
+a { color: var(--red); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.top, main, .bottom { max-width: 64rem; margin: 0 auto; padding: 0 20px; }
+.top { padding-top: 28px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.brand { margin: 0; font: 24px 'Rozha One', Georgia, serif; letter-spacing: .16em; text-transform: uppercase; }
+.tag { margin: 2px 0 0; color: var(--ink2); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.game { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: center; margin: 36px 0; }
+.game img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.game h2 { font: 40px/1.1 'Rozha One', Georgia, serif; margin: 0 0 10px; }
+.game h2 a { color: var(--ink); text-decoration: none; }
+.game h2 span { color: var(--red); }
+.meta { color: var(--ink2); font-size: 16px; }
+.links { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+.play { display: inline-block; padding: 12px 26px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; letter-spacing: .04em; border-radius: 3px; }
+.play:hover { background: var(--red); }
+.bottom { border-top: 1px solid var(--rule); padding-top: 6px; padding-bottom: 40px; font-size: 15px; color: var(--ink2); }
+@media (max-width: 720px) { .game { grid-template-columns: 1fr; gap: 16px; } }

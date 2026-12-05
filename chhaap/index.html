@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chhaap · A hand block printing game · Vyomkaar</title>
+<meta name="description" content="Print twelve cloths for a Rajasthani wedding by hand: ink and strike wooden blocks, boil begar for red, keep white flowers from the indigo with dabu mud. Free in your browser.">
+<link rel="canonical" href="https://vyomkaar.github.io/chhaap/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#1d1511">
+<meta name="color-scheme" content="light">
+<meta name="author" content="Vyomkaar">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chhaap">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vyomkaar">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="Chhaap · A hand block printing game">
+<meta property="og:description" content="Twelve cloths for a wedding in Bagru, printed by hand: wooden blocks, a copper pot of red, an indigo vat. Free in your browser, on phone or computer.">
+<meta property="og:url" content="https://vyomkaar.github.io/chhaap/">
+<meta property="og:image" content="https://vyomkaar.github.io/chhaap/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A finished jajam in red and black block print beside the title Chhaap, A wedding, printed by hand.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chhaap · A hand block printing game">
+<meta name="twitter:description" content="Twelve cloths for a wedding in Bagru, printed by hand. Free in your browser.">
+<meta name="twitter:image" content="https://vyomkaar.github.io/chhaap/og.jpg">
+<meta name="twitter:image:alt" content="A finished jajam in red and black block print beside the title Chhaap.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "@id": "https://vyomkaar.github.io/chhaap/#game",
+  "name": "Chhaap",
+  "alternateName": "छाप",
+  "url": "https://vyomkaar.github.io/chhaap/",
+  "description": "A free browser game about hand block printing in Bagru, Rajasthan. Over four days before a wedding you print twelve cloths for the family with wooden blocks, begar and syahi pastes, dabu mud resist and indigo, then carve your own block for the bride's odhni.",
+  "image": "https://vyomkaar.github.io/chhaap/og.jpg",
+  "genre": ["Simulation", "Puzzle", "Narrative"],
+  "gamePlatform": ["Web browser", "Android", "iOS", "Windows", "macOS", "Linux"],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any, in a web browser",
+  "playMode": "SinglePlayer",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR", "availability": "https://schema.org/InStock" },
+  "author": { "@type": "Organization", "@id": "https://vyomkaar.github.io/#org", "name": "Vyomkaar", "url": "https://vyomkaar.github.io/" },
+  "publisher": { "@id": "https://vyomkaar.github.io/#org" },
+  "subjectOf": { "@type": "WebPage", "url": "https://vyomkaar.github.io/chhaap/about/" }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martel:wght@400;600&family=Mukta:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript><p class="noscript">Chhaap is a game that runs in your browser and needs JavaScript. <a href="about/">Read about the game</a>.</p></noscript>
+<canvas id="cv" aria-label="Chhaap: the printing table"></canvas>
+<div id="ui">
+  <div id="panel"></div>
+  <div id="hud"></div>
+  <div id="proc"></div>
+  <div id="prompt"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="menu"></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/art/art.js"></script>
+<script src="js/art/scenes.js"></script>
+<script src="js/art/scenes-process.js"></script>
+<script src="js/art/motifs-more.js"></script>
+<script src="js/art/scenes-story.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/audio-music.js"></script>
+<script src="js/audio-story.js"></script>
+<script src="js/data/orders.js"></script>
+<script src="js/data/script.js"></script>
+<script src="js/cloth.js"></script>
+<script src="js/score.js"></script>
+<script src="js/workshop.js"></script>
+<script src="js/workshop-rules.js"></script>
+<script src="js/process.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/story.js"></script>
+<script src="js/carve.js"></script>
+<script src="js/meta.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/creator.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

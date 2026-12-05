@@ -1,0 +1,16 @@
+# Vyomkaar
+
+> Vyomkaar is an independent studio making original, free browser games for phone and computer. Each game is built around one craft, mood or story. No ads, no accounts, no analytics.
+
+## Games
+
+- [Chhaap](https://vyomkaar.github.io/chhaap/): a free browser game about hand block printing in Bagru, Rajasthan, India. Over four days before a family wedding, the player prints twelve cloths by hand with wooden blocks, syahi and begar pastes, dabu mud resist and indigo, then carves their own block for the bride's odhni. About 20–30 minutes for the story, then a daily order. Plays on phone, tablet or computer; touch, mouse or keyboard. Released 5 December 2026.
+- [About Chhaap](https://vyomkaar.github.io/chhaap/about/): how to play, the twelve orders, the real craft behind the game (syahi, begar, the alizarin boil, dabu, indigo), a glossary, and answers to common questions.
+
+## Key facts about Chhaap
+
+- Name: Chhaap (छाप, "print" or "impression" in Hindi).
+- Genre: narrative crafting and puzzle game; single player.
+- Price: free; no ads, no purchases, no sign-up.
+- Setting: Bagru, a town of Chhipa printing families near Jaipur, Rajasthan. The family and story are fictional; the craft process follows published sources.
+- Made with: hand-written JavaScript and Canvas; all art drawn in code, all sound synthesised in the browser; fonts under the SIL Open Font License.
