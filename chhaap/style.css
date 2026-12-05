@@ -173,3 +173,38 @@ body.clean #ui { visibility: hidden; }
 #panel.title .foot a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .noscript { position: fixed; inset: auto 16px 40% 16px; z-index: 60; margin: 0; padding: 16px; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--ui); text-align: center; }
 .noscript a { color: var(--red); }
+
+/* ---------- 1.1: the order slip's steps, target toggle, menu notes, tool cards */
+#hud .steps { display: flex; flex-wrap: wrap; gap: 3px 8px; margin-top: 3px; font-size: 12px; line-height: 1.25; }
+#hud .step { color: var(--ink2); opacity: .7; white-space: nowrap; }
+#hud .step.now { color: var(--red); opacity: 1; font-weight: 600; }
+#hud .step.done { opacity: .55; text-decoration: line-through; text-decoration-color: rgba(46,42,38,.35); }
+#hud .stats.spoiled { color: var(--red); }
+#hud .tgt.toggle small { text-decoration: underline dotted; text-underline-offset: 2px; }
+#hud .tgt .thumbbox { line-height: 0; }
+.menunote { font-size: 13px; color: var(--ink2); margin: -2px 0 8px; }
+.btn.warn { background: var(--red); color: var(--paper); border-color: var(--red); }
+#teach { position: absolute; left: 12px; right: 12px; display: none; pointer-events: auto; z-index: 5; }
+#teach.show { display: block; animation: teachIn .3s ease-out; }
+@keyframes teachIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+#teach .slip { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
+#teach canvas { flex: none; }
+#teach .tx { flex: 1; min-width: 0; }
+#teach b { display: block; font-family: var(--display); font-weight: 400; font-size: 19px; color: var(--red); line-height: 1.1; }
+#teach .how { font-size: 15px; margin: 4px 0 2px; color: var(--ink); }
+#teach .why { font-size: 13px; color: var(--ink2); }
+#teach .btn { margin-top: 8px; padding: 6px 14px; min-height: 0; font-size: 14px; }
+.toolrow { display: flex; gap: 10px; align-items: center; padding: 8px 2px; border-bottom: 1px dashed rgba(46,42,38,.2); text-align: left; }
+.toolrow b { font-family: var(--display); font-weight: 400; color: var(--red); }
+.toolrow p { margin: 2px 0 0; font-size: 14px; }
+.reduced #teach.show { animation: none; }
+
+.seal .why { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.25; color: #F6EFE0; text-shadow: 0 1px 2px rgba(0,0,0,.6); max-width: 108px; margin-inline: auto; }
+.say .tx p.long { font-size: 18px; line-height: 1.3; }
+
+.shelf { width: 100%; margin: 4px 0 10px; }
+.shelfhead { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--red); margin-bottom: 6px; }
+.shelfrow { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; align-items: flex-end; }
+.shelfitem { background: none; border: 0; padding: 0; cursor: pointer; flex: none; box-shadow: 0 2px 6px rgba(40,20,5,.3); }
+.shelfnone { font-size: 14px; opacity: .7; }
+.lineview canvas.big { display: block; margin: 8px auto 10px; box-shadow: 0 6px 18px rgba(40,20,5,.35); }

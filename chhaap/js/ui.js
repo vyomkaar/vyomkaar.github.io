@@ -50,37 +50,65 @@
         const top = el('div', 'slip mini');
         const tw = el('div', 'tgt');
         if (!order.free) {
-          const thumb = clothThumb(CH.Score.targetCloth(order), 54); thumb.title = 'Hold to compare';
-          tw.appendChild(thumb); tw.appendChild(el('small', null, 'Target'));
-          const hold = on => e => { e.preventDefault(); ws.showTarget = on; };
-          tw.addEventListener('pointerdown', hold(true)); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) tw.addEventListener(ev, hold(false));
+          // the target as it should look now, before any fire or vat; a tap shows it finished, a long press lays it over the cloth
+          const later = order.target && (order.target.boil || (order.target.dips && order.target.dips.length)), tg = CH.Score.targetCloth(order);
+          const now = CH.Score.targetCloth(order); now.boil = 0; now.dips = []; now.washDone = false;
+          let after = false; const box = el('div', 'thumbbox'); box.appendChild(clothThumb(now, 54)); tw.appendChild(box);
+          const cap = el('small', null, T().hudText.target); tw.appendChild(cap);
+          if (later) {
+            const lab = order.target.boil ? T().hudText.afterFire : T().hudText.afterVat;
+            tw.classList.add('toggle');
+            tw.addEventListener('click', e => { e.stopPropagation(); if (tw._held) { tw._held = false; return; } after = !after; box.replaceChildren(clothThumb(after ? tg : now, 54)); cap.textContent = after ? lab : T().hudText.target; sfx('ui', 'paper'); });
+          }
+          let ht = null;
+          tw.addEventListener('pointerdown', () => { ht = setTimeout(() => { ws.showTarget = true; tw._held = true; }, 350); });
+          for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) tw.addEventListener(ev, () => { clearTimeout(ht); ws.showTarget = false; });
         }
         const info = el('div', 'info');
         info.appendChild(el('div', 'kicker', order.kicker || 'Order ' + order.n)); info.appendChild(el('div', 'ttl', order.title));
+        this.steps = el('div', 'steps'); info.appendChild(this.steps); this.stepList = this.makeSteps(order, ws);
         this.stats = el('div', 'stats'); info.appendChild(this.stats); this.noteEl = el('div', 'note'); info.appendChild(this.noteEl);
         top.appendChild(info); top.appendChild(tw); h.appendChild(top);
         const bar = el('div', 'btnbar');
-        this.undo = button('↶', 'icon', () => ws.undo()); this.undo.title = 'Undo last print (Z)';
-        this.menu = button('⋯', 'icon', () => UI.menu(true));
+        this.menu = button('⋯', 'icon', () => UI.menu(true)); this.menu.title = T().ui.menuTitle;
         this.doneB = button(T().process.done, 'primary', () => ws.done());
-        bar.appendChild(this.undo); bar.appendChild(this.menu);
-        if (order.rotate) { const r = button(T().process.rotate, 'icon', () => ws.rotate()); r.title = 'Turn the block (R)'; bar.appendChild(r); }
+        bar.appendChild(this.menu);
+        if (order.rotate) { const r = button(T().process.rotate, 'icon', () => ws.rotate(1)); r.title = T().ui.turnTitle; bar.appendChild(r); }
         if (order.overdye) { this.overB = button(T().process.overdye, 'ghost', () => ws.overdye()); bar.appendChild(this.overB); }
         bar.appendChild(this.doneB); h.appendChild(bar);
         this.update();
       },
-      setProcess(label) { this.doneB.textContent = label; this.undo.style.visibility = 'hidden'; },
+      /** The work of this order in its order: one step per paste at the table, then what the cloth goes through. */
+      makeSteps(order, ws) {
+        const list = [], byPaste = new Map(), P = CH.PASTE_NAME, H = T().hudText;
+        for (const b of ws.blocks) {
+          const paste = order.trays[b.def.tray]; if (!byPaste.has(paste)) byPaste.set(paste, []);
+          const nm = (b.def.part === 'solid' ? b.def.name : b.def.part).toLowerCase(); if (!byPaste.get(paste).includes(nm)) byPaste.get(paste).push(nm);
+        }
+        for (const [paste, names] of byPaste) list.push({ label: P[paste][0].toUpperCase() + P[paste].slice(1) + ': ' + names.join(', '), paste });
+        const rest = CH.Flow.cur ? CH.Flow.cur.procs.slice(CH.Flow.cur.pi) : order.process;
+        for (const p of rest) { if (p === 'print2' || p === 'sun') break; if (H.proc[p]) list.push({ label: H.proc[p], proc: p }); }
+        return list;
+      },
+      setProcess(label) { this.doneB.textContent = label; },
       note(text) { if (this.noteEl) this.noteEl.textContent = text; },
       update() {
         const ws = this.ws; if (!ws || !this.stats) return;
-        const o = ws.order, n = ws.stats.stamps;
-        this.stats.textContent = (o.free ? 'Prints ' + n : 'Prints ' + n + ' of ' + o.par) + '  ·  Inked ' + ws.stats.dabs + '×';
-        const need = ws.need, have = ws.cloth.prints.filter(p => !p.pre && (p.round || 1) === ws.round).length;
+        const o = ws.order, n = ws.stats.stamps, cl = ws.stats.cloths || 1, H = T().hudText;
+        this.stats.textContent = (o.free ? H.prints.replace('{n}', n) : H.printsOf.replace('{n}', n).replace('{par}', o.par)) + (o.free || o.rescue ? '' : '  ·  ' + H.cloth.replace('{n}', cl));
+        this.stats.classList.toggle('spoiled', cl > 1);
+        const mine = ws.mine(), need = ws.need, have = mine.length;
         this.doneB.classList.toggle('ready', o.free ? have > 0 : have >= need);
-        if (o.rule === 'datta-after-rekh' && ws.b.def.part === 'rekh' && ws.cloth.prints.filter(p => p.part === 'rekh').length >= o.slots.filter(s => s.part === 'rekh').length && !ws.hintOnce.datta) { ws.hintOnce.datta = true; UI.toast(T().hints.datta, null, 4); }
-        if (o.rotate && !ws.hintOnce.rotate && n >= 2) { ws.hintOnce.rotate = true; UI.toast(T().hints.rotate, null, 3.5); }
+        if (this.steps && this.stepList) { // a paste step is done when every print of it on this round is down
+          let cur = -1; const want = o.slots.filter(s => (s.round || 1) === ws.round && !(o.pre || []).includes(s));
+          this.stepList.forEach((st, i) => {
+            if (st.paste) { const tot = want.filter(s => s.paste === st.paste).length, got = mine.filter(p => p.paste === st.paste).length; st.done = !o.free && tot > 0 && got >= tot; }
+            if (!st.done && cur < 0) cur = i;
+          });
+          this.steps.replaceChildren(...this.stepList.map((st, i) => el('span', 'step' + (st.done ? ' done' : '') + (i === cur ? ' now' : ''), (st.done ? '✓ ' : (i + 1) + ' ') + st.label)));
+        }
       },
-      hide() { $('#hud').className = ''; this.ws = null; this.stats = null; },
+      hide() { $('#hud').className = ''; this.ws = null; this.stats = null; this.steps = null; },
     },
     // ----- process banner
     process: {
@@ -138,14 +166,15 @@
       s.appendChild(button('Start printing', 'primary', () => { this.clear(); done(); }));
       this.panel.appendChild(s); sfx('ui', 'paper');
     },
-    compare(res, onAgain, onNext, order) {
+    compare(res, onAgain, onNext, order, cloth, stats) {
       this.clear(); this.panel.className = 'compare'; const C = T().compare;
+      const fb = !res.rescue && CH.Feedback && cloth ? CH.Feedback.read(order, cloth, stats || {}, res) : null; CH.Compare.mark = fb && fb.mark;
       this.panel.appendChild(el('h2', 'hdr', C.header));
       const row = el('div', 'seals'), vals = [Math.round(res.match * 100) + '%', Math.round(res.craft * 100) + '%', res.used + ' / ' + res.par];
-      [C.match, C.craft, C.thrift].forEach((name, i) => { const s = el('div', 'seal'); s.appendChild(el('div', 'stamp', name)); s.appendChild(el('small', null, vals[i])); row.appendChild(s); });
+      [C.match, C.craft, C.thrift].forEach((name, i) => { const s = el('div', 'seal'); s.appendChild(el('div', 'stamp', name)); s.appendChild(el('small', null, vals[i])); if (fb) s.appendChild(el('span', 'why', fb.why[i])); row.appendChild(s); });
       this.panel.appendChild(row);
       const say = el('div', 'slip say'); say.appendChild(portrait('dadosa', 64)); const key = res.rescue && res.count >= 2 ? 'rescue' : 'seals' + res.count;
-      const tx = el('div', 'tx'); tx.appendChild(el('b', null, 'Dadosa')); tx.appendChild(el('p', null, U.pick(T().reactions[key]))); say.appendChild(tx); say.style.opacity = 0;
+      const tx = el('div', 'tx'); tx.appendChild(el('b', null, 'Dadosa')); const said = fb ? fb.say : U.pick(T().reactions[key]); tx.appendChild(el('p', said.length > 70 ? 'long' : null, said)); say.appendChild(tx); say.style.opacity = 0;
       this.panel.appendChild(say);
       const btns = el('div', 'row'); btns.appendChild(button(C.again, 'ghost', onAgain)); btns.appendChild(button(order && order.daily ? C.keep : C.next, 'primary', onNext)); btns.style.opacity = 0; this.panel.appendChild(btns);
       if (order && order.daily && CH.Daily) this.panel.appendChild(CH.Daily.shareRow(res));
@@ -187,9 +216,20 @@
       s.appendChild(el('h2', null, inGame ? T().ui.pause : T().ui.settings));
       const slider = (label, key) => { const r = el('label', 'set'); r.appendChild(el('span', null, label)); const i = el('input'); i.type = 'range'; i.min = 0; i.max = 1; i.step = 0.05; i.value = st[key]; i.oninput = () => { st[key] = +i.value; CH.sfx('setVolume', st.sfx, st.music); CH.save.write(); }; r.appendChild(i); s.appendChild(r); };
       const toggle = (label, key, after) => { const r = el('label', 'set'); r.appendChild(el('span', null, label)); const i = el('input'); i.type = 'checkbox'; i.checked = st[key]; i.onchange = () => { st[key] = i.checked; CH.save.write(); if (after) after(); }; r.appendChild(i); s.appendChild(r); };
-      slider('Sound', 'sfx'); slider('Music', 'music'); toggle('Reduced motion', 'reduced', () => document.body.classList.toggle('reduced', st.reduced)); toggle('Assist (snap to chalk, orders 1–3)', 'assist'); toggle('Left-handed', 'left', () => App.resize());
+      slider('Sound', 'sfx'); slider('Music', 'music'); toggle(T().ui.reduced, 'reduced', () => document.body.classList.toggle('reduced', st.reduced)); toggle(T().ui.left, 'left', () => App.resize());
       const close = () => { m.className = ''; };
-      if (inGame) { s.appendChild(button(T().ui.restart, 'ghost', () => { close(); CH.Flow.restartOrder(); })); s.appendChild(button(T().ui.home, 'ghost', () => { close(); CH.Flow.home(); })); }
+      if (inGame) {
+        const ws = CH.Workshop, atTable = App.scene === ws, o = CH.Flow.order;
+        if (atTable && o && !o.free) {
+          if (o.rescue) s.appendChild(el('p', 'menunote', T().ui.onlyOne));
+          else {
+            const fb = button(T().ui.fresh, 'ghost', () => { if (!fb.dataset.sure) { fb.dataset.sure = '1'; fb.textContent = T().ui.freshSure; fb.classList.add('warn'); return; } close(); ws.freshCloth(); });
+            s.appendChild(fb); s.appendChild(el('p', 'menunote', T().ui.freshNote));
+          }
+        }
+        if (CH.Teach) s.appendChild(button(T().ui.tools, 'ghost', () => { close(); CH.Teach.list(); }));
+        s.appendChild(button(T().ui.home, 'ghost', () => { close(); CH.Flow.leaveOrder(); CH.Flow.home(); }));
+      }
       s.appendChild(button(inGame ? T().ui.close : 'Done', 'primary', close)); m.appendChild(s);
     },
   };
@@ -200,21 +240,30 @@
     draw(ctx, GW, H) {
       const S = CH.scenes(), B = this.place === 'bhatti' && S && S.bhatti && S.bhatti.back;
       if (B && CH.tryDraw(() => S.bhatti.back(ctx, GW, H, App.t, { fire: 1, steam: 0.5, boil: 0.3, dawn: 0.85 }))) { /* drawn */ }
-      else if (!(S && S.courtyard && CH.tryDraw(() => S.courtyard(ctx, GW, H, App.t, { time: this.time })))) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f3dfb4'); g.addColorStop(0.55, '#e7d2a8'); g.addColorStop(1, '#a9825a'); ctx.fillStyle = g; ctx.fillRect(0, 0, GW, H); }
+      else if (!(S && S.courtyard && CH.tryDraw(() => S.courtyard(ctx, GW, H, App.t, { time: this.time, line: CH.Line && this.time === 'morning' ? CH.Line.hang() : null })))) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f3dfb4'); g.addColorStop(0.55, '#e7d2a8'); g.addColorStop(1, '#a9825a'); ctx.fillStyle = g; ctx.fillRect(0, 0, GW, H); }
       if (this.dim) { ctx.fillStyle = 'rgba(29,21,17,' + this.dim + ')'; ctx.fillRect(0, 0, GW, H); }
     },
   };
   CH.Compare = {
-    enter(o) { this.cur = o.cur; this.t0 = App.t; CH.sfx('music', 'compare'); CH.sfx('ambience', 'courtyard'); },
+    enter(o) { this.cur = o.cur; this.t0 = App.t; this.mark = null; CH.sfx('music', 'compare'); CH.sfx('ambience', 'courtyard'); },
     draw(ctx, GW, H) {
       CH.Backdrop.dim = 0.55; CH.Backdrop.draw(ctx, GW, H);
-      const c = this.cur.cloth, maxW = GW * 0.8, maxH = H * 0.42; let w = maxW, h = w / c.aspect; if (h > maxH) { h = maxH; w = h * c.aspect; }
+      const sr = document.querySelector('#panel.compare .seals'), room = sr ? sr.getBoundingClientRect().top / App.k - 70 - 14 : H * 0.42; // the cloth fits above the seals
+      const c = this.cur.cloth, maxW = GW * 0.8, maxH = U.clamp(room, H * 0.2, H * 0.42); let w = maxW, h = w / c.aspect; if (h > maxH) { h = maxH; w = h * c.aspect; }
       const x = GW / 2 - w / 2, y = 70 + (maxH - h) / 2, k = U.ease.out(U.clamp((App.t - this.t0) / 0.8));
       const g = ctx.createRadialGradient(GW / 2, y + h / 2, 10, GW / 2, y + h / 2, Math.max(w, h)); g.addColorStop(0, 'rgba(255,236,190,0.55)'); g.addColorStop(1, 'rgba(255,236,190,0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, GW, H);
       const still = CH.save.settings.reduced; ctx.save(); ctx.translate(GW / 2, y + (still ? 0 : (1 - k) * 40)); if (!still) ctx.rotate(Math.sin(App.t * 0.9) * 0.008); ctx.globalAlpha = k;
       ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8; ctx.fillStyle = '#000'; ctx.fillRect(-w / 2, 0, w, h); ctx.shadowColor = 'transparent';
-      c.draw(ctx, -w / 2, 0, w, h); ctx.restore();
+      c.draw(ctx, -w / 2, 0, w, h);
+      const m = this.mark, mt = App.t - this.t0 - 2.9; // the print he means, ringed in chalk once he speaks
+      if (m && mt > 0) {
+        const s = w / 1000, e = still ? 1 : U.ease.out(U.clamp(mt / 0.6)), r = Math.max(14, m.r * s);
+        ctx.save(); ctx.translate(-w / 2 + m.x * s, m.y * s); ctx.rotate(-0.2);
+        ctx.strokeStyle = 'rgba(246,239,224,0.92)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 3;
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 1.12, r * 0.92, 0, -0.4, -0.4 + e * Math.PI * 2.1); ctx.stroke(); ctx.restore();
+      }
+      ctx.restore();
     },
   };
   UI.el = el; UI.button = button; UI.portrait = portrait; UI.clothThumb = clothThumb;

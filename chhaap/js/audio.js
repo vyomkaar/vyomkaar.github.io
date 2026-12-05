@@ -347,6 +347,49 @@
     setp(L, 'wf', L.wf.frequency, 1200 + 1800 * i, 0.12); setp(L, 's', L.sw.gain, 0.35 * Math.pow(i, 1.2), 0.08);
   }
 
+
+  // ---------- 1.1: the scraper, the pins, a shaken block, the rinse bowl, wood on the fire
+  function scrape(i) {                                   // a wooden edge drawn through wet paste over the tray's mesh
+    i = clamp(+i || 0, 0, 1);
+    var L = loops.scrape;
+    if (i <= 0 || !ok()) { if (L) { setp(L, 'g', L.g.gain, 0, 0.06); setp(L, 'w', L.w.gain, 0, 0.06); L.last = now(); if (!L.idleAt) L.idleAt = now(); } return; }
+    L = loop('scrape', function (L, v, t) {
+      var am = G(0.5), lfo = vo(v, 'triangle', 19), lg = N(v, G(0.45)); wire(lfo, lg); lg.connect(am.gain); play(v, lfo, t);
+      L.g = lp(v, vs(v, 'pink', 1, true), t, [L.bp = F('bandpass', 850, 1.3), am]);
+      L.w = lp(v, vs(v, 'water', 0.7, true), t, [F('lowpass', 600, 0.7)]);
+    });
+    L.last = now(); L.idleAt = 0;
+    setp(L, 'g', L.g.gain, 0.12 + 0.3 * i, 0.04); setp(L, 'w', L.w.gain, 0.05 + 0.12 * i, 0.06); setp(L, 'bp', L.bp.frequency, 700 + 500 * i, 0.06);
+  }
+  function pin() {                                       // a brass pin pushed through cloth into the padding
+    if (!ok()) return; var t = T(), v = Voice(sfxBus, 'tick', 0.05, rnd(-0.3, 0.3));
+    modes(v, t, vary(3100, 0.04), [[1, 1, 0.03], [2.76, 0.35, 0.012], [5.4, 0.15, 0.006]], 0.06);
+    burst(v, t, 'pink', 'bandpass', 1800, 0.8, 0.05, 0.002, 0.012); modes(v, t + 0.012, vary(170), [[1, 1, 0.03]], 0.07);
+    commit(v, 3);
+  }
+  function shake(n) {                                    // a quick flick: air past the block, then drops landing
+    if (!ok()) return; var t = T(), v = Voice(sfxBus, 'shake', 0.2), b = burst(v, t, 'pink', 'bandpass', 700, 1.2, 0.16, 0.03, 0.05), i;
+    b.frequency.setValueAtTime(600, t); b.frequency.exponentialRampToValueAtTime(2200, t + 0.12);
+    for (i = 0; i < (n || 3); i++) { var d = t + 0.2 + rnd(0, 0.15), f = rnd(500, 900); pop(v, d, f, f * 0.6, 0.02, rnd(0.04, 0.08)); burst(v, d, 'white', 'bandpass', 2500, 0.9, 0.03, 0.001, 0.006); }
+    commit(v, 2);
+  }
+  function rinse() {                                     // the block into the bowl, a swirl, drips as it comes out
+    if (!ok()) return; var t = T(), v = Voice(sfxBus, 'plunge', 0.25), i;
+    burst(v, t, 'white', 'bandpass', 2400, 0.8, 0.14, 0.003, 0.05);
+    var sw = burst(v, t + 0.05, 'water', 'bandpass', 900, 0.7, 0.32, 0.08, 0.2); sw.frequency.setValueAtTime(700, t + 0.05); sw.frequency.exponentialRampToValueAtTime(1600, t + 0.5);
+    for (i = 0; i < 7; i++) pop(v, t + rnd(0.05, 0.6), rnd(400, 900), rnd(900, 1800), rnd(0.015, 0.035), rnd(0.03, 0.06));
+    for (i = 0; i < 3; i++) { var d = t + 0.75 + i * rnd(0.12, 0.2), f = rnd(900, 1300); pop(v, d, f, f * 2, 0.025, 0.08); }
+    commit(v, 2);
+  }
+  function wood() {                                      // a stick thrown into the bhatti: a knock on the brick, then it catches
+    if (!ok()) return; var t = T(), v = Voice(sfxBus, 'wood', 0.35), i;
+    modes(v, t, vary(240, 0.08), [[1, 1, 0.05], [2.6, 0.5, 0.025], [4.1, 0.25, 0.012]], 0.2);
+    burst(v, t, 'pink', 'bandpass', 1200, 0.9, 0.12, 0.002, 0.03);
+    var f = burst(v, t + 0.12, 'brown', 'lowpass', 300, 0.7, 0.55, 0.25, 0.45); f.frequency.setValueAtTime(220, t + 0.12); f.frequency.exponentialRampToValueAtTime(900, t + 0.6);
+    for (i = 0; i < 9; i++) burst(v, t + 0.2 + rnd(0, 1.1), 'white', 'highpass', rnd(2500, 5000), 0.7, rnd(0.04, 0.12), 0.0005, rnd(0.002, 0.006));
+    commit(v, 2);
+  }
+
   // ---------- water and dye
   function plunge(depth) {
     if (!ok()) return;
@@ -472,6 +515,7 @@
     ambience: function (name) { core.want.amb = name || null; if (ctx && core.ambience) core.ambience(core.want.amb); },
     pickup: pickup, place: place, snap: snap, dab: dab, strike: strike, lift: lift,
     boil: boil, plunge: plunge, dipHold: dipHold, drip: drip, oxidise: oxidise, sawdust: sawdust, wash: wash,
+    scrape: scrape, pin: pin, shake: shake, rinse: rinse, wood: wood,
     reveal: fx('reveal'), seal: fx('seal'), cadence: fx('cadence'), ui: ui
   };
   var Sfx = { key: 55, _core: core };

@@ -40,14 +40,15 @@
     const s = 200;
     return { n: 2, day: 1, key: 'o2', title: 'Napkins for the feast', cloth: { aspect: 1, ground: 'harda' }, trays: ['syahi'],
       blocks: [blk('jaali', 'jaali', 'solid', s, 0, 'Jaali', { tile: true })],
-      slots: slots(tiles(500, 500, 3, 4, s), { motif: 'jaali', part: 'solid', paste: 'syahi', size: s }), par: 12, process: [], assist: true, joins: true };
+      slots: slots(tiles(500, 500, 3, 4, s), { motif: 'jaali', part: 'solid', paste: 'syahi', size: s }), par: 12, process: [], joins: true };
   })();
   O[3] = (() => {
-    const s = 200, pts = [];
-    [300, 600, 900, 1200].forEach((y, r) => { const xs = r % 2 ? [300, 500, 700] : [200, 400, 600, 800]; for (const x of xs) pts.push({ x, y, rot: r % 2 ? 2 * Q : 0 }); });
+    const s = 225, pts = [], pallu = [];
+    [420, 750, 1080].forEach((y, r) => { const xs = r % 2 ? [300, 500, 700] : [200, 400, 600, 800]; for (const x of xs) pts.push({ x, y, rot: r % 2 ? 2 * Q : 0 }); });
+    for (const x of [125, 375, 625, 875]) { pallu.push({ x, y: 125, rot: 0 }); pallu.push({ x, y: 1375, rot: 2 * Q }); } // the pallu: a band of waves at each end, facing in
     return { n: 3, day: 1, key: 'o3', title: 'Bua’s dupatta', cloth: { aspect: 2 / 3, ground: 'harda' }, trays: ['syahi'],
-      blocks: [blk('keri', 'keri', 'solid', s, 0, 'Keri')],
-      slots: slots(pts, { motif: 'keri', part: 'solid', paste: 'syahi', size: s }), par: 14, process: [], assist: true, rotate: true };
+      blocks: [blk('keri', 'keri', 'solid', s, 0, 'Keri'), blk('leher', 'leher', 'solid', 250, 0, 'Leher', { tile: true })],
+      slots: slots(pts, { motif: 'keri', part: 'solid', paste: 'syahi', size: s }).concat(slots(pallu, { motif: 'leher', part: 'solid', paste: 'syahi', size: 250 })), par: 19, process: [], rotate: true };
   })();
   O[4] = (() => {
     const pts = grid(2 / 3, 2, 3, 0.28, 0.19), size = 250;
@@ -71,10 +72,11 @@
       par: 13, process: ['boil'], target: { boil: 1 }, rule: 'datta-after-rekh' };
   })();
   O[7] = (() => {
-    const pts = grid(2 / 3, 2, 3, 0.28, 0.19), size = 250;
+    const pts = grid(2 / 3, 2, 3, 0.3, 0.27), size = 240, edge = [];
+    for (const x of [125, 375, 625, 875]) { edge.push({ x, y: 125, rot: 0 }); edge.push({ x, y: 1375, rot: 2 * Q }); } // a kangura border across each end
     return { n: 7, day: 3, key: 'o7', title: 'Quilt cover', cloth: { aspect: 2 / 3, ground: 'cream' }, trays: ['dabu'],
-      blocks: [blk('kamal', 'kamal', 'solid', size, 0, 'Kamal')],
-      slots: slots(pts, { motif: 'kamal', part: 'solid', paste: 'dabu', size }), par: 6, process: ['sawdust', 'vat', 'wash'], target: { dips: [1, 1] }, dipPar: 2 };
+      blocks: [blk('kamal', 'kamal', 'solid', size, 0, 'Kamal'), blk('kangura', 'kangura', 'solid', 250, 0, 'Kangura', { tile: true })],
+      slots: slots(pts, { motif: 'kamal', part: 'solid', paste: 'dabu', size }).concat(slots(edge, { motif: 'kangura', part: 'solid', paste: 'dabu', size: 250 })), par: 14, process: ['sawdust', 'vat', 'wash'], target: { dips: [1, 1] }, dipPar: 2, rotate: true };
   })();
   O[8] = (() => {
     const pts = grid(2 / 3, 2, 4, 0.3, 0.14), size = 200;
@@ -89,7 +91,7 @@
       blocks: [blk('buta', 'buta', 'solid', 300, 0, 'Buta', { round: 1 }), blk('leher', 'leher', 'solid', 250, 0, 'Leher', { tile: true, round: 2 }), blk('kamal', 'kamal', 'solid', 260, 0, 'Kamal', { round: 2 })],
       slots: slots(butas, { motif: 'buta', part: 'solid', paste: 'dabu', size: 300, round: 1, dipsBefore: 0 })
         .concat(slots(lh, { motif: 'leher', part: 'solid', paste: 'dabu', size: 250, round: 2, dipsBefore: 1 }), slots([{ x: 500, y: 500 }], { motif: 'kamal', part: 'solid', paste: 'dabu', size: 260, round: 2, dipsBefore: 1 })),
-      par: 13, process: ['sawdust', 'vat', 'sun', 'print2', 'sawdust', 'vat', 'wash'], target: { dips: [1, 1, 1] }, dipPar: 3, rotate: true };
+      par: 13, process: ['sawdust', 'vat', 'sun', 'print2', 'sawdust', 'vat', 'wash', 'bleach'], target: { dips: [1, 1, 1] }, dipPar: 3, rotate: true };
   })();
   O[10] = (() => {
     const xs = [250, 500, 750], ys = [200, 475, 750, 1025, 1300], field = [], gaps = [];

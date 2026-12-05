@@ -54,7 +54,7 @@
 
   // ---------- saves (localStorage, validated on load)
   const SAVE_KEY = 'vyomkaar:chhaap:v1';
-  const DEFAULTS = { seals: {}, best: {}, settings: { sfx: 0.9, music: 0.55, reduced: false, assist: true, left: false }, reached: 0, finished: false, blocks: [], colours: [], carve: null, daily: null };
+  const DEFAULTS = { seals: {}, best: {}, settings: { sfx: 0.9, music: 0.55, reduced: false, assist: true, left: false }, reached: 0, finished: false, blocks: [], colours: [], carve: null, daily: null, taught: [], line: {} };
   CH.save = {
     data: JSON.parse(JSON.stringify(DEFAULTS)),
     load() {
@@ -70,8 +70,27 @@
       if (Number.isInteger(raw.reached) && raw.reached >= 0 && raw.reached < 64) d.reached = raw.reached;
       if (raw.finished === true) d.finished = true;
       const words = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && /^[a-z]{2,12}$/.test(x)).slice(0, 32) : [];
-      d.blocks = words(raw.blocks); d.colours = words(raw.colours);
+      d.blocks = words(raw.blocks); d.colours = words(raw.colours); d.taught = words(raw.taught);
       const cv = raw.carve; if (cv && typeof cv.cells === 'string' && /^[01]{81}$/.test(cv.cells) && Number.isInteger(cv.v) && cv.v > 0 && cv.v < 1e6) d.carve = { cells: cv.cells, v: cv.v };
+      const ln = raw.line, num = v => typeof v === 'number' && isFinite(v); // the cloth line: rebuilt and drawn, so every field is checked
+      if (ln && typeof ln === 'object') for (const k in ln) {
+        const e = ln[k], n = Number(k); if (!Number.isInteger(n) || n < 1 || n > 12 || !e || !Array.isArray(e.prints) || e.prints.length > 240) continue;
+        const prints = [];
+        for (const q of e.prints) {
+          if (!q || typeof q.motif !== 'string' || !/^[a-z-]{2,16}$/.test(q.motif) || !/^(syahi|begar|dabu|iron)$/.test(q.paste) || !/^(solid|rekh|datta)$/.test(q.part || 'solid')) continue;
+          if (!num(q.x) || !num(q.y) || !num(q.size) || q.size <= 0 || q.size > 1500) continue;
+          const p = { motif: q.motif, part: q.part || 'solid', paste: q.paste, x: q.x, y: q.y, size: q.size };
+          for (const f of ['rot', 'alpha', 'mottle', 'speckle', 'seed', 'clog', 'bleed', 'sawdust', 'dipsBefore', 'round']) if (num(q[f])) p[f] = q[f];
+          for (const f of ['halo', 'cracked', 'pre', 'spot']) if (q[f] === true) p[f] = true;
+          if (q.ghost && num(q.ghost.dx) && num(q.ghost.dy)) p.ghost = { dx: q.ghost.dx, dy: q.ghost.dy };
+          if (q.pale && num(q.pale.qx) && num(q.pale.qy) && num(q.pale.amt)) p.pale = { qx: q.pale.qx, qy: q.pale.qy, amt: q.pale.amt };
+          if (Array.isArray(q.smear) && q.smear.length === 2 && q.smear.every(num)) p.smear = q.smear.slice();
+          prints.push(p);
+        }
+        const t = e.tone && typeof e.tone === 'object' ? e.tone : null;
+        d.line[n] = { n, count: Number.isInteger(e.count) ? Math.max(0, Math.min(3, e.count)) : 0, prints, boil: num(e.boil) ? e.boil : 0,
+          dips: Array.isArray(e.dips) ? e.dips.filter(num).slice(0, 6) : [], tone: t ? { dull: num(t.dull) ? t.dull : 0, stain: num(t.stain) ? t.stain : 0, yellow: num(t.yellow) ? t.yellow : 0 } : null, v: num(e.v) ? e.v : 1 };
+      }
       const dy = raw.daily; if (dy && Number.isInteger(dy.day) && Array.isArray(dy.seals) && dy.seals.length === 3) d.daily = { day: dy.day, seals: dy.seals.map(Boolean) };
     },
     write() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) { /* private mode / sandbox */ } },
@@ -114,6 +133,7 @@
       if (this.scene && this.scene.exit) this.scene.exit();
       this.scene = s; this.pointer = null;
       const te = document.getElementById('toast'); if (te) te.classList.remove('show'); // a hint never outlives its scene
+      if (CH.Teach) CH.Teach.leave(); // nor does a tip card: unread, it comes back the next time it applies
       if (s && s.enter) s.enter(arg);
       if (s && s.resize) s.resize();
     },

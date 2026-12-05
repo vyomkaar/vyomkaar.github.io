@@ -73,7 +73,27 @@
       const go = () => { UI().clear(); App.setScene(CH.Workshop, { order }); };
       if (withSlip) { App.setScene(CH.Backdrop, { dim: 0.3 }); UI().slip(order, go); } else go();
     },
-    restartOrder() { if (this.order) this.startOrder(this.order, false); },
+    /** A spoiled cloth can't be cleaned. It goes on the pile (and becomes the waste cloth for blotting), the
+     *  order starts again on a fresh length, and the count of cloths stays on the order. */
+    pile: [], pileDay: null,
+    spoil(cloth) {
+      const day = this.order && (this.order.daily ? 'daily' : this.order.day);
+      if (this.pileDay !== day) { this.pile = []; this.pileDay = day; }
+      cloth.chalk = null; cloth.dropCache(); this.pile.push(cloth); if (this.pile.length > 8) this.pile.shift();
+      sfx('unroll');
+    },
+    freshCloth(cloth) {
+      const o = this.order; if (!o || o.rescue) return false;
+      const n = ((this.cur && this.cur.stats) || CH.Workshop.stats || {}).cloths || 1, stats = CH.Workshop.freshStats(n + 1);
+      this.spoil(cloth || CH.Workshop.cloth);
+      this.cur = { order: o, cloth: null, stats: null, procs: o.process.slice(), pi: 0 };
+      App.setScene(CH.Workshop, { order: o, stats });
+      if (CH.Teach) CH.Teach.event('fresh', CH.Workshop);
+      return true;
+    },
+    /** Leaving an order with prints on the cloth spoils that cloth too. */
+    leaveOrder() { const ws = CH.Workshop; if (App.scene === ws && ws.mine().length && !this.order.rescue) this.spoil(ws.cloth); },
+    restartOrder() { if (this.order) this.freshCloth(); },
 
     // ----- the processes after printing, as a list with a pointer
     peek() { const c = this.cur; return c ? c.procs[c.pi] : null; },
@@ -91,7 +111,7 @@
       const prev = c.procs[c.pi - 1], p = c.procs[c.pi++];
       if (prev === 'vat' && p !== 'vat') c.cloth.dryT = 0; // out of the vat: wet until the sun has had it
       if (p === 'print2') { App.setScene(ws, { order: c.order, round: 2, cloth: c.cloth, stats: c.stats }); ws.hint(T().hints.round2); return; }
-      if (p === 'sawdust') { this.continue(); return; } // only the workshop sprinkles; nothing to show here
+      if (p === 'sawdust') { this.continue(); return; } // sawdust goes on at the table, while the dabu is wet
       if (p && CH.Process[p]) { App.setScene(CH.Process[p], c); return; }
       this.finish();
     },
@@ -104,10 +124,11 @@
         CH.save.data.seals[key] = prev.map((v, i) => v || res.seals[i]); CH.save.data.best[key] = Math.max(CH.save.data.best[key] || 0, res.count);
       }
       if (CH.Meta) CH.Meta.record(o, c.cloth, res);
+      if (CH.Line) CH.Line.keep(o, c.cloth, res);
       CH.save.write();
       App.setScene(CH.Compare, { cur: c });
       const again = () => this.startOrder(o, false), next = () => this.next();
-      if (res.free) UI().compareFree(o, again, next); else UI().compare(res, again, next, o);
+      if (res.free) UI().compareFree(o, again, next); else UI().compare(res, again, next, o, c.cloth, c.stats);
     },
   };
 })();

@@ -25,4 +25,4 @@ This game is a tribute to the hand block printers of **Bagru** and **Sanganer** 
 
 To see the real thing, visit the **Anokhi Museum of Hand Printing** in Amer, Jaipur, or buy directly from Bagru printers. A real hand block print shows tiny irregularities, a slight wobble and dye that soaks through to the back. That is the mark of a hand.
 
-The characters and story are fictional. Craft vocabulary and processes follow published sources, listed on the About page (https://vyomkaar.github.io/chhaap/about/). They have not yet been reviewed by a printer, and corrections are welcome.
+The characters and story are fictional. Craft vocabulary and processes follow published sources, listed on the About page (https://vyomkaar.github.io/chhaap/about/). They have not yet been reviewed by a printer, and corrections are welcome. Some steps are shortened or simplified for play: the boil, vat and sun take seconds rather than hours; shaking paste off a block and the rinse bowl stand in for how printers clean their blocks; and the fire's heat gauge is a game aid.

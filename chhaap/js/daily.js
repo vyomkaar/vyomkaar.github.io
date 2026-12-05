@@ -22,7 +22,7 @@
       } else if (kind === 'indigo') {
         const motif = pick(['kamal', 'patti', 'buta', 'buti']), size = 220, pts = K.grid(2 / 3, 2, 3, 0.28, 0.19), dips = 2 + Math.floor(r() * 2);
         o = { cloth: { aspect: 2 / 3, ground: 'cream' }, trays: ['dabu'], blocks: [K.blk(motif, motif, 'solid', size, 0, motif)], slots: K.slots(pts, { motif, part: 'solid', paste: 'dabu', size }),
-          par: 6, process: ['sawdust', 'vat', 'wash'], target: { dips: new Array(dips).fill(1) }, dipPar: dips, tipOf: 7 };
+          par: 6, process: ['sawdust', 'vat', 'wash', 'bleach'], target: { dips: new Array(dips).fill(1) }, dipPar: dips, tipOf: 7 };
       } else {
         const s = 200, cols = 3, rows = pick([3, 4]);
         o = { cloth: { aspect: rows === 3 ? 1 : 2 / 3, ground: 'harda' }, trays: ['syahi'], blocks: [K.blk('jaali', 'jaali', 'solid', s, 0, 'Jaali', { tile: true })],

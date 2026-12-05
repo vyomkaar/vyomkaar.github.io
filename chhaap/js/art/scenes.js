@@ -144,13 +144,26 @@
       inkLayer(c, cc => { cc.lineWidth = 2.6; cc.beginPath(); cc.moveTo(5, 2); cc.lineTo(5, -4); cc.moveTo(w - 5, slope + 2); cc.lineTo(w - 5, slope - 4); cc.stroke(); }, '#6b4a2a', { seed: 95 + i });
     });
   }
+  /** One of the player's own cloths on the line: the same hang, folds and pegs as the others. */
+  function lineSprite(im, i, w, h, slope) {
+    return cached('courtyard', 'mine' + i + '|' + im.key + '|' + Math.round(w) + 'x' + Math.round(h), w + 8, h + Math.abs(slope) + 10, c => {
+      c.translate(4, Math.max(0, -slope) + 2);
+      const shape = cc => { cc.moveTo(0, 0); cc.lineTo(w, slope); for (let t = 1; t >= -0.001; t -= 0.1) cc.lineTo(w * t, h + slope * t + Math.sin(t * 7 + i) * 2.5); cc.closePath(); };
+      c.save(); c.beginPath(); shape(c); c.clip();
+      const iw = im.cv.width, ih = im.cv.height, sc = Math.max(w / iw, (h + Math.abs(slope)) / ih); // cover the hang, top edge on the rope
+      c.drawImage(im.cv, (w - iw * sc) / 2, Math.min(0, slope), iw * sc, ih * sc);
+      for (const [fx, fw, a] of [[0.35, 0.16, 0.16], [0.75, 0.12, 0.12]]) { const g = c.createLinearGradient(w * (fx - fw), 0, w * (fx + fw), 0); g.addColorStop(0, 'rgba(30,15,5,0)'); g.addColorStop(0.5, `rgba(30,15,5,${a})`); g.addColorStop(1, 'rgba(30,15,5,0)'); c.fillStyle = g; c.fillRect(0, -10, w, h + 30); }
+      c.restore();
+      inkLayer(c, cc => { cc.lineWidth = 2.6; cc.beginPath(); cc.moveTo(5, 2); cc.lineTo(5, -4); cc.moveTo(w - 5, slope + 2); cc.lineTo(w - 5, slope - 4); cc.stroke(); }, '#6b4a2a', { seed: 95 + i });
+    });
+  }
   /** o.time: 'morning' (default) | 'evening' (low sun, cloth laid out on the ground) | 'night' (one bulb, the jajam). */
   function courtyard(ctx, W, H, t = 0, o = {}) {
     const key = sizeKey(W, H), Ly = courtyardLayout(W, H), tm = o && (o.time === 'evening' || o.time === 'night') ? o.time : 'morning', X = root.ChhaapScenes.courtyardTime;
     if (tm !== 'morning' && X) { blit(ctx, cached('courtyard', tm + key, W, H, c => courtyardBack(c, W, H, tm))); X.live(ctx, W, H, t, tm, Ly); return; }
     blit(ctx, cached('courtyard', 'back' + key, W, H, c => courtyardBack(c, W, H)));
     Ly.cloths.forEach((cl, i) => {
-      const slope = Ly.rope(cl.x + cl.w) - Ly.rope(cl.x), spr = clothSprite(i, key, cl.w, cl.h, slope), off = Math.max(0, -slope) + 2;
+      const slope = Ly.rope(cl.x + cl.w) - Ly.rope(cl.x), mine = o && o.line && o.line[i], spr = mine ? lineSprite(mine, i, cl.w, cl.h, slope) : clothSprite(i, key, cl.w, cl.h, slope), off = Math.max(0, -slope) + 2;
       const sway = Math.sin(t * 1.15 + i * 1.7) * 0.035 + Math.sin(t * 2.3 + i) * 0.012, y0 = Ly.rope(cl.x);
       ctx.save(); ctx.translate(cl.x, y0); ctx.transform(1, 0, sway, 1 + Math.sin(t * 1.7 + i) * 0.006, 0, 0);
       ctx.globalAlpha = 0.16; ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(spr, 2, -off + 7, spr.width / S(), spr.height / S());
@@ -314,6 +327,9 @@
       // air holes drilled through the block, and a dab of what the face carries (tells rekh from datta when held)
       for (const [x, y] of [[0.31, -0.31], [-0.31, 0.31]]) { c.fillStyle = '#140904'; c.beginPath(); c.arc(x * s, y * s, s * 0.024, 0, TAU); c.fill(); c.strokeStyle = 'rgba(255,214,160,0.25)'; c.lineWidth = 1; c.beginPath(); c.arc(x * s, y * s, s * 0.03, 0.6, 2.6); c.stroke(); }
       if (motifs[motif]) inkLayer(c, cc => at(cc, -0.3 * s, -0.3 * s, s * 0.2, 0, k => motifs[motif](k, part)), PART_MARK[part] || C.syahi, { density: 0.62, mottle: 0.45, misreg: 0, seed: 44, box: [-0.45 * s, -0.45 * s, 0.3 * s, 0.3 * s] });
+      // the printer's mark: a notch cut in the top edge and a chalk line, so the block's top reads from any angle
+      c.fillStyle = '#140904'; c.beginPath(); c.moveTo(-s * 0.07, -h); c.lineTo(0, -h + s * 0.09); c.lineTo(s * 0.07, -h); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(246,239,224,0.85)'; c.lineWidth = Math.max(1.2, s * 0.022); c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -h + s * 0.13); c.lineTo(0, -h + s * 0.27); c.stroke();
       // the turned handle knob
       c.save(); c.shadowColor = 'rgba(15,5,0,0.6)'; c.shadowBlur = s * 0.05 * S(); c.shadowOffsetX = s * 0.03 * S(); c.shadowOffsetY = s * 0.045 * S();
       c.fillStyle = '#3A2012'; c.beginPath(); c.arc(0, 0, s * 0.2, 0, TAU); c.fill(); c.restore();
@@ -356,6 +372,8 @@
     const load = clamp(o.load || 0, 0, 1.15);
     if (o.ink && load > 0.04) sprite(ctx, blockOoze(sb, o.ink, Math.round(load * 10)), x, y, rot, k);
     sprite(ctx, blockBody(sb, seed, motif, part), x, y, rot, k);
+    const clog = clamp(o.clog || 0); // paste dried into the carving shows as a dark crust at the edges
+    if (clog > 0.25) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); const e = sb * k / 2; ctx.strokeStyle = `rgba(28,14,6,${(clog - 0.25) * 0.8})`; ctx.lineWidth = sb * k * 0.07 * clog; ctx.strokeRect(-e + ctx.lineWidth / 2, -e + ctx.lineWidth / 2, 2 * e - ctx.lineWidth, 2 * e - ctx.lineWidth); ctx.restore(); }
     ctx.restore();
   }
   function blockFace(ctx, motif, part = 'solid', x = 0, y = 0, size = 100, rot = 0, o = {}) {

@@ -48,6 +48,7 @@
       s.appendChild(UI.button(H.daily + (doneToday ? '  ·  ' + d.daily.seals.map(x => (x ? '◆' : '◇')).join('') : ''), 'primary big', () => {
         if (doneToday) { UI.toast(T().daily.doneToday, null, 3); return; } CH.Flow.startOrder(null, true, CH.Daily.order(today));
       }));
+      if (CH.Line) s.appendChild(CH.Line.shelf());
       const grid = UI.el('div', 'hubgrid');
       [[H.orders, () => UI.orders()], [H.studio, () => this.studio()], [H.chest, () => this.chest()], [H.colours, () => this.colours()], [H.notes, () => this.notes()], [H.settings, () => UI.menu(false)]]
         .forEach(([label, fn]) => grid.appendChild(UI.button(label, 'ghost', fn)));

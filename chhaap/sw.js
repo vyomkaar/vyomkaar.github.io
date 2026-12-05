@@ -1,13 +1,13 @@
 /* Chhaap · offline copy. The game's files are stored when the worker installs, so the game plays offline from the
  * first visit. Requests go to the network first, so a new version is always picked up when online, and whatever was
  * last fetched is kept. Only the game's own files are handled; everything, fonts included, is served from this site. */
-const CACHE = 'chhaap-v3';
+const CACHE = 'chhaap-v6';
 const FONTS = ['martel-400', 'martel-600', 'mukta-400', 'mukta-500', 'mukta-600', 'mukta-700', 'rozha-one-400']
   .flatMap(f => [`fonts/${f}-latin.woff2`, `fonts/${f}-devanagari.woff2`]);   // latin-ext is stored when first used
 const FILES = ['./', 'style.css', 'fonts/fonts.css', 'icon.svg', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/core.js', 'js/art/art.js', 'js/art/scenes.js', 'js/art/scenes-process.js', 'js/art/motifs-more.js', 'js/art/scenes-story.js',
   'js/audio.js', 'js/audio-music.js', 'js/audio-story.js', 'js/data/orders.js', 'js/data/script.js', 'js/cloth.js', 'js/score.js',
-  'js/workshop.js', 'js/workshop-rules.js', 'js/process.js', 'js/ui.js', 'js/story.js', 'js/carve.js', 'js/meta.js', 'js/daily.js',
+  'js/workshop.js', 'js/workshop-rules.js', 'js/teach.js', 'js/feedback.js', 'js/ambient.js', 'js/line.js', 'js/process.js', 'js/ui.js', 'js/story.js', 'js/carve.js', 'js/meta.js', 'js/daily.js',
   'js/creator.js', 'js/main.js', 'about/', 'about/about.css', ...FONTS];
 
 self.addEventListener('install', e => e.waitUntil(

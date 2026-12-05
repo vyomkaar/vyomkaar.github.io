@@ -36,6 +36,8 @@
       this.cache = new Map(); this.masks = new Map(); this.tints = new Map(); this.version = 1;
       this.animating = false;
       this.dryT = null;       // seconds in the sun since the last dip; null = dry
+      this.pins = [true, true, true, true]; // corners pinned to the table (tl, tr, br, bl)
+      this.proc = {};         // what happened in the process scenes, for the reading at the end
     }
     /** 0..1 how wet the cloth still is at (x, y): it dries from the edges inward. */
     dampAt(x, y) {
@@ -46,7 +48,6 @@
     get damp() { return this.dryT != null && this.dryT < DRY; }
     hasPaste(p) { return this.prints.some(q => q.paste === p); }
     add(p) { p.id = nextId++; p.time = CH.App.t; this.prints.push(p); this.touch(); return p; }
-    undo() { const p = this.prints.pop(); this.touch(); return p; }
     touch() { this.version++; }
 
     // ----- wash and sawdust masks (cloth units)
@@ -88,7 +89,10 @@
       m = U.canvas(side, side); const c = m.getContext('2d'), A = CH.art(), sc = TILE.has(motif) ? 1 : 0.86;
       c.translate(side / 2, side / 2); c.rotate(rot); c.scale(px * sc, px * sc);
       c.fillStyle = '#fff'; c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.lineCap = 'round';
-      if (own) CH.tryDraw(() => own(c, part));
+      if (motif === 'drop') { // a drop of paste flicked off a block: a splash and a few satellites
+        const q = U.rng(Math.round(px * 7) + 3); c.beginPath(); c.ellipse(0, 0, 0.22, 0.17, q(), 0, TAU); c.fill();
+        for (let i = 0; i < 5; i++) { const a = q() * TAU, d = 0.25 + q() * 0.18; c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, 0.03 + q() * 0.05, 0, TAU); c.fill(); }
+      } else if (own) CH.tryDraw(() => own(c, part));
       else if (!(A && A.motifs && A.motifs[motif] && CH.tryDraw(() => A.motifs[motif](c, part)))) { // fallback: a simple rosette
         c.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; c.moveTo(Math.cos(a) * 0.3 + 0.12, Math.sin(a) * 0.3); c.arc(Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0.12, 0, TAU); }
         if (part !== 'rekh') { c.moveTo(0.18, 0); c.arc(0, 0, 0.18, 0, TAU); } c.fill();
@@ -104,6 +108,7 @@
       if (p.halo) { const b = p.bleed || 1; f.globalAlpha = 0.17 * Math.min(1.5, b); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, r = s * 0.035 * b; f.drawImage(M0, Math.cos(a) * r, Math.sin(a) * r); } }
       if (p.ghost) { f.globalAlpha = 0.38; f.drawImage(M0, p.ghost.dx * k, p.ghost.dy * k); }
       f.globalAlpha = 1; f.drawImage(M0, 0, 0);
+      if (p.clog > 0.5) { const r = s * 0.02 * (p.clog - 0.4) * 2.2; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; f.drawImage(M0, Math.cos(a) * r, Math.sin(a) * r); } } // a clogged block: the fine lines fill in
       if (!this.clean && A && A.patternFill && A.tiles) {
         CH.tryDraw(() => {
           A.patternFill(f, A.tiles.mottle(), p.seed, p.mottle, 'destination-out');
@@ -137,7 +142,7 @@
         const t = final ? 1 : Math.round(U.clamp((CH.App.t - p.time) / 0.9) * 16) / 16;
         return U.mixHex(INK.syahi.wet, tgt, t);
       }
-      if (p.paste === 'begar') return U.mixHex(INK.begar.wet, INK.begar.fixed, final ? (this.boil > 0 ? 1 : 0) : this.boilAt(p));
+      if (p.paste === 'begar') { const fixed = this.tone && this.tone.dull ? U.mixHex(INK.begar.fixed, '#8C5A4C', U.clamp(this.tone.dull * 1.2)) : INK.begar.fixed; return U.mixHex(INK.begar.wet, fixed, final ? (this.boil > 0 ? 1 : 0) : this.boilAt(p)); }
       if (p.paste === 'iron') return U.mixHex(INK.iron.wet, INK.iron.fixed, final ? (this.boil > 0 ? 1 : 0) : this.boilAt(p));
       return INK.syahi.fixed;
     }
@@ -158,6 +163,9 @@
         for (const g of this.chalk) { c.beginPath(); c.arc(g.x * k, g.y * k, g.size * k * 0.44, 0, TAU); c.stroke(); }
         c.setLineDash([]); c.lineWidth = Math.max(1, k * 3.4); c.strokeStyle = 'rgba(255,255,255,0.62)';
         for (const g of this.chalk) { const x = g.x * k, y = g.y * k, r = k * 13; c.beginPath(); c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke(); }
+        c.fillStyle = 'rgba(255,255,255,0.72)'; // where the block's top should point, on orders where it turns
+        for (const g of this.chalk) if (g.rot != null) { const a = g.rot - Math.PI / 2, r = g.size * k * 0.44, x = g.x * k + Math.cos(a) * r, y = g.y * k + Math.sin(a) * r, s = k * 16, n = a + Math.PI / 2;
+          c.beginPath(); c.moveTo(x + Math.cos(a) * s, y + Math.sin(a) * s); c.lineTo(x + Math.cos(n) * s * 0.7, y + Math.sin(n) * s * 0.7); c.lineTo(x - Math.cos(n) * s * 0.7, y - Math.sin(n) * s * 0.7); c.closePath(); c.fill(); }
         this._chalkAreas(c, k, pw, ph);
       }
       this.cache.set(key, b); return b;
@@ -187,7 +195,17 @@
       if (!e || e.cv.width !== M.width || e.cv.height !== M.height) { e = { cv: U.canvas(M.width, M.height) }; this.tints.set(id, e); }
       const c = e.cv.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, M.width, M.height);
       c.drawImage(M, 0, 0); c.globalCompositeOperation = 'source-in'; c.globalAlpha = alpha; c.fillStyle = colour; c.fillRect(0, 0, M.width, M.height);
+      if (!this.clean && p.paste !== 'dabu' && M.width > 24) { c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.32 * alpha; c.drawImage(this._rim(M, U.mixHex(colour, '#140c08', 0.45)), 0, 0); }
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
       e.key = key; return e.cv;
+    }
+    /** The inner edge of a mask, a pixel or two wide, filled with colour: where paste gathers as the block lifts. */
+    _rim(M, colour) {
+      const R = this._rimCv && this._rimCv.width >= M.width && this._rimCv.height >= M.height ? this._rimCv : (this._rimCv = U.canvas(M.width, M.height));
+      const c = R.getContext('2d'), d = Math.max(1, M.width * 0.006); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, R.width, R.height); c.drawImage(M, 0, 0);
+      c.globalCompositeOperation = 'destination-out'; for (const [x, y] of [[d, 0], [-d, 0], [0, d], [0, -d]]) c.drawImage(M, x, y);
+      c.globalCompositeOperation = 'source-in'; c.fillStyle = colour; c.fillRect(0, 0, R.width, R.height); c.globalCompositeOperation = 'source-over';
+      return R;
     }
     /** The whole cloth at pixel width pw. opts.final: chemistry finished, no animation (for scoring and the target). */
     compose(pw, opts = {}) {
@@ -242,6 +260,9 @@
         if (this.wash) { dc.globalCompositeOperation = 'destination-out'; dc.drawImage(this.wash, 0, 0, pw, ph); }
         c.drawImage(D, 0, 0);
       }
+      const tn = this.tone; // a fire too hot stains the ground; whites the sun caught dry stay yellow
+      if (tn && this.boil > 0 && tn.stain > 0.02) { c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(196,150,96,' + U.clamp(tn.stain * 0.55 * this.boil).toFixed(3) + ')'; c.fillRect(0, 0, pw, ph); c.globalCompositeOperation = 'source-over'; }
+      if (tn && tn.yellow > 0.02) { c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(236,206,120,' + U.clamp(tn.yellow * 0.45).toFixed(3) + ')'; c.fillRect(0, 0, pw, ph); c.globalCompositeOperation = 'source-over'; }
       out._v = this.version; return out;
     }
     _layer(name, pw, ph) {
