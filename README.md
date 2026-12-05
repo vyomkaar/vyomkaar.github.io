@@ -1,6 +1,6 @@
 # vyomkaar.github.io
 
-The public site of Vyomkaar: original, free browser games for phone and computer.
+The public site of Vyomkaar (Vyomkaar Labs, an initiative by creatives.srijoy): original, free browser games for phone and computer.
 
 - Home: https://vyomkaar.github.io/
 - Chhaap, a hand block printing game: https://vyomkaar.github.io/chhaap/ · [about](https://vyomkaar.github.io/chhaap/about/)

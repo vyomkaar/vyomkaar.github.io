@@ -1,6 +1,8 @@
 # Vyomkaar
 
-> Vyomkaar is an independent studio making original, free browser games for phone and computer. Each game is built around one craft, mood or story. No ads, no accounts, no analytics.
+> Vyomkaar (Vyomkaar Labs, an initiative by creatives.srijoy) is an independent studio making original, free browser games for phone and computer. Each game is built around one craft, mood or story. No ads, no accounts, no analytics.
+
+Find Vyomkaar on [YouTube](https://www.youtube.com/@vyomkaar) and [Instagram](https://www.instagram.com/the.creative.sandbox/).
 
 ## Games
 
