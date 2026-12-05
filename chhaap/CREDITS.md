@@ -25,4 +25,4 @@ This game is a tribute to the hand block printers of **Bagru** and **Sanganer** 
 
 To see the real thing, visit the **Anokhi Museum of Hand Printing** in Amer, Jaipur, or buy directly from Bagru printers. A real hand block print shows tiny irregularities, a slight wobble and dye that soaks through to the back. That is the mark of a hand.
 
-The characters and story are fictional. Craft vocabulary and processes follow published sources (see `series/week-01/01b-CRAFT-NOTES.md` in the studio repository). They are to be reviewed by a Bagru printer before launch.
+The characters and story are fictional. Craft vocabulary and processes follow published sources, listed on the About page (https://vyomkaar.github.io/chhaap/about/). They have not yet been reviewed by a printer, and corrections are welcome.
