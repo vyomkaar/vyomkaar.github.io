@@ -78,8 +78,12 @@
       let say, mark = null;
       if (top) { say = line(top); mark = this.markOf(top); }
       else if (!res.seals[2]) say = cl > 1 ? fill(U.pick(X.say.cloths), { n: cl }) : over ? fill(U.pick(X.say.over), { used: res.used, par: res.par, extra: res.used - res.par }) : U.pick(X.say.matchFirst);
-      else say = this.praise(order, cloth, stats, res, F) || (F[0] && F[0].cost > 2 ? fill(X.say.allButOne, { rest: line(F[0]) }) : U.pick(T().reactions.seals3));
-      if (!top && F[0] && res.count === 3 && F[0].cost > 2) mark = this.markOf(F[0]);
+      else {
+        const praise = this.praise(order, cloth, stats, res, F);
+        if (praise) say = praise; // praise names what went right: no ring on something that went wrong
+        else if (F[0] && F[0].cost > 2) { say = fill(X.say.allButOne, { rest: line(F[0]) }); mark = this.markOf(F[0]); }
+        else say = U.pick(T().reactions.seals3);
+      }
       return { why, say, mark, issues: F };
     },
 

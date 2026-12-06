@@ -6,7 +6,7 @@ Find Vyomkaar on [YouTube](https://www.youtube.com/@vyomkaar) and [Instagram](ht
 
 ## Games
 
-- [Chhaap](https://vyomkaar.github.io/chhaap/): a free browser game about hand block printing in Bagru, Rajasthan, India. Over four days before a family wedding, the player prints twelve cloths by hand with wooden blocks, syahi and begar pastes, dabu mud resist and indigo, then carves their own block for the bride's odhni. About 20–30 minutes for the story, then a daily order. Plays on phone, tablet or computer; touch, mouse or keyboard. Released 5 December 2026.
+- [Chhaap](https://vyomkaar.github.io/chhaap/): a free browser game about hand block printing in Bagru, Rajasthan, India. Over four days before a family wedding, the player prints twelve cloths by hand with wooden blocks, syahi and begar pastes, dabu mud resist and indigo, then carves their own block for the bride's odhni. About 20–30 minutes for the story, then a daily order. Plays on phone, tablet or computer; touch, mouse or keyboard. Released 5 December 2026; updated to 1.1 on 6 December 2026 (keeping the boil's fire, keeping indigo cloth damp in the sun, pins, the scraper, blotting and rinsing blocks, Dadosa's reading of each finished cloth, and the player's own cloths on the courtyard line).
 - [About Chhaap](https://vyomkaar.github.io/chhaap/about/): how to play, the twelve orders, the real craft behind the game (syahi, begar, the alizarin boil, dabu, indigo), a glossary, and answers to common questions.
 
 ## Key facts about Chhaap
