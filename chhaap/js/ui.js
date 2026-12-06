@@ -73,7 +73,8 @@
         const bar = el('div', 'btnbar');
         this.menu = button('⋯', 'icon', () => UI.menu(true)); this.menu.title = T().ui.menuTitle;
         this.doneB = button(T().process.done, 'primary', () => ws.done());
-        bar.appendChild(this.menu);
+        this.undoB = button('↶', 'icon undo', () => ws.undo()); this.undoB.title = T().ui.undoTitle; this.undoB.setAttribute('aria-label', T().ui.undoTitle);
+        bar.appendChild(this.menu); bar.appendChild(this.undoB);
         if (order.rotate) { const r = button(T().process.rotate, 'icon', () => ws.rotate(1)); r.title = T().ui.turnTitle; bar.appendChild(r); }
         if (order.overdye) { this.overB = button(T().process.overdye, 'ghost', () => ws.overdye()); bar.appendChild(this.overB); }
         bar.appendChild(this.doneB); h.appendChild(bar);
@@ -91,13 +92,14 @@
         for (const p of rest) { if (p === 'print2' || p === 'sun') break; if (H.proc[p]) list.push({ label: H.proc[p], proc: p }); }
         return list;
       },
-      setProcess(label) { this.doneB.textContent = label; },
+      setProcess(label) { this.doneB.textContent = label; if (this.undoB) this.undoB.style.display = 'none'; },
       note(text) { if (this.noteEl) this.noteEl.textContent = text; },
       update() {
         const ws = this.ws; if (!ws || !this.stats) return;
         const o = ws.order, n = ws.stats.stamps, cl = ws.stats.cloths || 1, H = T().hudText;
         this.stats.textContent = (o.free ? H.prints.replace('{n}', n) : H.printsOf.replace('{n}', n).replace('{par}', o.par)) + (o.free || o.rescue ? '' : '  ·  ' + H.cloth.replace('{n}', cl));
         this.stats.classList.toggle('spoiled', cl > 1);
+        if (this.undoB) { const u = ws.undoLeft || 0; this.undoB.disabled = !ws.canUndo(); this.undoB.dataset.n = u > 0 ? u : ''; }
         const mine = ws.mine(), need = ws.need, have = mine.length;
         this.doneB.classList.toggle('ready', o.free ? have > 0 : have >= need);
         if (this.steps && this.stepList) { // a paste step is done when every print of it on this round is down

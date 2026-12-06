@@ -4,7 +4,8 @@
  * them), dabu stiffening, sawdust that only sticks to wet dabu.
  * Layout, top to bottom: order slip (DOM), cloth, a band at the table's edge (waste cloth, rinse bowl, sawdust),
  * the trolley (scrapers with the paste names, trays, block rack), buttons (DOM).
- * There is no undo: a print can't be lifted off cloth. A spoiled cloth is replaced, at a cost (CH.Flow.freshCloth). */
+ * Undo is short: each new print allows two steps back, no more, and an undone print still counts as paste spent
+ * (Thrift). Past that, a spoiled cloth is replaced, at a cost (CH.Flow.freshCloth). */
 (function () {
   'use strict';
   const { U, App } = CH, sfx = CH.sfx, TAU = Math.PI * 2;
@@ -23,7 +24,7 @@
 
   const W = CH.Workshop = {
     enter(arg) {
-      const order = this.order = arg.order, round = this.round = arg.round || 1;
+      const order = this.order = arg.order, round = this.round = arg.round || 1; this.undoLeft = 0;
       const want = order.slots.filter(s => (s.round || 1) === round && !order.pre?.includes(s)), seen = new Set(), chalk = [];
       if (!order.rescue) for (const s of want) { const k = Math.round(s.x) + ',' + Math.round(s.y); if (!seen.has(k)) { seen.add(k); chalk.push({ x: s.x, y: s.y, size: s.size, rot: order.rotate ? (s.rot || 0) : null }); } }
       this.need = want.length;
@@ -171,6 +172,7 @@
       if (k === 'r' || k === 'R') { this.rotate(1); return true; }
       if (k === 'e' || k === 'E') { this.rotate(-1); return true; }
       if (k === 'Enter') { this.done(); return true; }
+      if (k === 'z' || k === 'Z') { this.undo(); return true; }
       return false;
     },
     /** Two fingers on a phone: a twist turns the block a quarter turn. */
@@ -329,7 +331,7 @@
       }
       this.wetRule(p);
       this.applyRules(p, b);
-      cl.add(p); this.stats.stamps++;
+      cl.add(p); this.stats.stamps++; this.undoLeft = 2; // a new print: two steps back are open again
       b.clog = Math.min(1, b.clog + (b.paste === 'dabu' ? 0.12 : 0.085) * this.L1('clog'));
       b.load = Math.max(0, L - 0.3); b.dabsSince = 0; b.strikes = []; b.ghost = false; b.lift = 0;
       sfx('lift', { load: L, printed: true });
@@ -373,6 +375,17 @@
     rotate(dir = 1) {
       const b = this.b; if (b.state === 'cloth' && b.strikes.length) { this.hint(T().hints.liftFirst); return; }
       b.rot = (((b.rot + dir * Math.PI / 2) % TAU) + TAU) % TAU; b.turnT = App.t; sfx('ui', 'tap');
+    },
+    /** Take back the last print of this round. Two in a row at most; the next print opens two again. */
+    canUndo() { const b = this.b; return this.undoLeft > 0 || !!(b && b.state === 'cloth' && b.strikes.length); },
+    undo() {
+      const b = this.b; if (b && b.state === 'cloth' && b.strikes.length) this.commit(b); // the print being struck counts as the last one
+      if (!(this.undoLeft > 0)) return false;
+      const cl = this.cloth; let i = cl.prints.length - 1; while (i >= 0 && cl.prints[i].spot) i--; // drops shaken onto the cloth stay
+      const p = cl.prints[i]; if (!p || p.pre || (p.round || 1) !== this.round) return false;
+      cl.prints.splice(i, 1); cl.touch(); this.undoLeft--; this.stats.undos = (this.stats.undos || 0) + 1;
+      if (b && b.state === 'cloth') { b.state = 'tray'; b.tray = b.def.tray; b.strikes = []; } // off the cloth it was printing
+      sfx('ui', 'back'); CH.UI.hud.update(); return true;
     },
     freshCloth() { const b = this.b; if (b.state === 'cloth' && b.strikes.length) this.commit(b); CH.Flow.freshCloth(this.cloth); },
     mine() { return this.cloth.prints.filter(p => !p.pre && !p.spot && (p.round || 1) === this.round); },
@@ -600,6 +613,28 @@
         else { ctx.fillStyle = 'rgba(240,230,210,' + (a * 0.5) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, 3 + (1 - a) * 6, 0, TAU); ctx.fill(); }
       }
     },
+    /** Alignment lines while a block is held over the cloth: when its centre comes near the line of a chalk mark or of
+     *  a print already down, a dotted chalk line runs across the cloth on that axis; its dots close up and turn red
+     *  when it is on the line. The lines only show; the drop still lands where the hand lets go. */
+    drawGuides(ctx, ux, uy) {
+      const NEAR = 22, ON = 3, cr = this.cr, k = this.k, pts = [];
+      for (const g of this.cloth.chalk || []) pts.push([g.x, g.y]);
+      for (const q of this.cloth.prints) if (!q.spot && !q.pre) pts.push([q.ax ?? q.x, q.ay ?? q.y]);
+      if (!pts.length) return;
+      const best = i => { let v = null, d = NEAR; for (const p of pts) { const e = Math.abs(p[i] - (i ? uy : ux)); if (e < d) { d = e; v = p[i]; } } return v == null ? null : { v, d }; };
+      const gx = best(0), gy = best(1); if (!gx && !gy) return;
+      ctx.save(); ctx.beginPath(); ctx.rect(cr.x, cr.y, cr.w, cr.h); ctx.clip();
+      const line = (g, vertical) => {
+        const on = g.d <= ON, a = on ? 0.9 : 0.25 + 0.45 * (1 - g.d / NEAR), at = (vertical ? cr.x : cr.y) + g.v * k;
+        // dotted, never solid: close is sparse pale chalk dots, on the line is closer red dots
+        ctx.globalAlpha = a; ctx.strokeStyle = on ? '#A23B2A' : '#FFF8EA'; ctx.lineCap = 'round'; ctx.lineWidth = on ? 2 : 1.6; ctx.setLineDash(on ? [0.1, 4.5] : [0.1, 7]);
+        ctx.beginPath(); if (vertical) { ctx.moveTo(at, cr.y); ctx.lineTo(at, cr.y + cr.h); } else { ctx.moveTo(cr.x, at); ctx.lineTo(cr.x + cr.w, at); } ctx.stroke();
+        ctx.setLineDash([]); ctx.lineWidth = 1.2; // a small cross on each mark or print the line passes through
+        for (const p of pts) if (Math.abs(p[vertical ? 0 : 1] - g.v) < 0.5) { const x = cr.x + p[0] * k, y = cr.y + p[1] * k, r = 3.5; ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); }
+      };
+      if (gx) line(gx, true); if (gy) line(gy, false);
+      ctx.restore();
+    },
     drawBlock(ctx, b) {
       const SC = CH.scenes(), overCloth = b.state === 'held' && U.inRect(b.dx, b.dy, this.cr), s = this.shownPx(b), ink = b.paste ? PASTE_INK[b.paste] : null, rot = b.rotShown;
       const o = { ink, load: b.load, lift: b.lift, press: b.press, alpha: overCloth ? 0.3 : 1, seed: b.i + 3, clog: b.clog };
@@ -613,6 +648,7 @@
         const M = this.cloth.motifMask(b.def.motif, b.def.part, s * App.dpr, b.rot, Math.ceil(s * App.dpr * 1.7) + 2), sd = M.width / App.dpr;
         const sn = this.snapFor(b, (b.dx - this.cr.x) / this.k, (b.dy - this.cr.y) / this.k);
         const px = sn ? this.cr.x + sn.x * this.k : b.dx, py = sn ? this.cr.y + sn.y * this.k : b.dy;
+        this.drawGuides(ctx, (px - this.cr.x) / this.k, (py - this.cr.y) / this.k);
         ctx.save(); ctx.globalAlpha = sn && sn.full ? 0.8 : 0.55; ctx.drawImage(this.cloth._tint(M, ink, 1), 0, 0, M.width, M.width, px - sd / 2, py - sd / 2, sd, sd); ctx.restore();
       }
       if (b.state === 'cloth' && b.strikes.length) { // dents where the heel of the hand came down
