@@ -3,7 +3,9 @@
 (function () {
   'use strict';
   window.CH_SCRIPT = {
-    title: { name: 'CHHAAP', deva: 'छाप', sub: 'The hand block printers of Bagru', begin: 'Begin', cont: 'Continue', foot: 'Vyomkaar · Best played with sound', about: 'About the game' },
+    title: { name: 'CHHAAP', deva: 'छाप', sub: 'The hand block printers of Bagru', begin: 'Begin', cont: 'Continue', where: 'Day {d} · {title}', over: 'Start over',
+      overAsk: 'Start again from Day 1?', overNote: 'Your cloths on the line, your seals and your carved block stay. Only your place in the story goes back.',
+      overYes: 'Start from Day 1', overNo: 'Keep my place', foot: 'Vyomkaar · Best played with sound', about: 'About the game' },
     names: { dadosa: 'Dadosa', sunita: 'Sunita-bua', kesar: 'Kesar', salim: 'Salim-chacha', bablu: 'Bablu', tinku: 'Tinku', guest: 'A guest' },
     dialog: {
       opening: [
@@ -270,7 +272,8 @@
       ],
     },
     studio: { title: 'Free printing', ground: 'Cloth', harda: 'Harda (yellow)', cream: 'Plain', blocks: 'Blocks (up to four)', start: 'Start printing' },
-    ui: { tray: 'Tap to ink', pause: 'Paused.', orders: 'Orders', settings: 'Settings', home: 'Back to the courtyard', close: 'Back to work', back: 'Back', locked: 'Not yet',
+    ui: { erase: 'Erase all progress', eraseSure: 'Tap again to erase', eraseNote: 'Clears your place in the story, your seals, your cloths and your carved block on this browser. Sound settings stay. This can’t be undone.',
+      tray: 'Tap to ink', pause: 'Paused.', orders: 'Orders', settings: 'Settings', home: 'Back to the courtyard', close: 'Back to work', back: 'Back', locked: 'Not yet',
       menuTitle: 'Menu', turnTitle: 'Turn the block a quarter (R, or twist with two fingers)', reduced: 'Reduced motion', left: 'Left-handed',
       fresh: 'Take a fresh cloth', freshSure: 'Spoil this cloth? Tap again', freshNote: 'This cloth goes on the pile. You lose Thrift for this order.',
       onlyOne: 'There is only one jajam. Whatever happens to it, it has to be saved.', tools: 'Tools on the table', noTools: 'Nothing yet.', gotIt: 'Got it' },

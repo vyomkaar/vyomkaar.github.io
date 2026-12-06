@@ -54,7 +54,7 @@
 
   // ---------- saves (localStorage, validated on load)
   const SAVE_KEY = 'vyomkaar:chhaap:v1';
-  const DEFAULTS = { seals: {}, best: {}, settings: { sfx: 0.9, music: 0.55, reduced: false, assist: true, left: false }, reached: 0, finished: false, blocks: [], colours: [], carve: null, daily: null, taught: [], line: {} };
+  const DEFAULTS = { seals: {}, best: {}, settings: { sfx: 0.9, music: 0.55, reduced: false, assist: true, left: false }, reached: 0, pos: 0, finished: false, blocks: [], colours: [], carve: null, daily: null, taught: [], line: {} };
   CH.save = {
     data: JSON.parse(JSON.stringify(DEFAULTS)),
     load() {
@@ -68,6 +68,8 @@
       if (raw.seals && typeof raw.seals === 'object') for (const k in raw.seals) { const v = raw.seals[k]; if (Array.isArray(v) && v.length === 3) d.seals[k] = v.map(Boolean); }
       if (raw.best && typeof raw.best === 'object') for (const k in raw.best) { const v = raw.best[k]; if (typeof v === 'number' && v >= 0 && v <= 3) d.best[k] = v; }
       if (Number.isInteger(raw.reached) && raw.reached >= 0 && raw.reached < 64) d.reached = raw.reached;
+      // pos: where Continue picks up; reached: the furthest the story has been (it unlocks the orders). Older saves had only reached.
+      d.pos = Number.isInteger(raw.pos) && raw.pos >= 0 && raw.pos <= d.reached ? raw.pos : d.reached;
       if (raw.finished === true) d.finished = true;
       const words = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && /^[a-z]{2,12}$/.test(x)).slice(0, 32) : [];
       d.blocks = words(raw.blocks); d.colours = words(raw.colours); d.taught = words(raw.taught);
@@ -94,6 +96,8 @@
       const dy = raw.daily; if (dy && Number.isInteger(dy.day) && Array.isArray(dy.seals) && dy.seals.length === 3) d.daily = { day: dy.day, seals: dy.seals.map(Boolean) };
     },
     write() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) { /* private mode / sandbox */ } },
+    /** Everything back to a first visit on this browser, except the sound and display settings. */
+    erase() { const keep = this.data.settings; this.data = JSON.parse(JSON.stringify(DEFAULTS)); this.data.settings = keep; this.write(); },
     get settings() { return this.data.settings; },
   };
 

@@ -38,7 +38,7 @@
     },
     go(i) {
       this.idx = U.clamp(i, 0, STORY.length - 1); this.mode = 'story';
-      CH.save.data.reached = Math.max(CH.save.data.reached, this.idx); CH.save.write();
+      CH.save.data.reached = Math.max(CH.save.data.reached, this.idx); CH.save.data.pos = this.idx; CH.save.write();
       const st = STORY[this.idx];
       if (st.t === 'dialog') {
         App.setScene(CH.Backdrop, { dim: 0.15, time: st.time, place: st.place }); sfx('ambience', st.place || (st.time === 'night' ? 'night' : 'courtyard'));

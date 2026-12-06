@@ -4,6 +4,7 @@
   const { U, App } = CH, sfx = CH.sfx;
   const T = () => window.CH_SCRIPT;
   const $ = (sel, root = document) => root.querySelector(sel);
+  const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : '');
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function button(label, cls, fn) { const b = el('button', 'btn ' + (cls || ''), label); b.addEventListener('click', e => { e.stopPropagation(); sfx('ui', 'tap'); fn(); }); return b; }
 
@@ -126,21 +127,37 @@
       this.clear(); this.panel.className = 'title';
       const s = T().title, h = el('h1'); h.appendChild(el('span', 'latin', s.name)); h.appendChild(el('span', 'deva', s.deva));
       this.panel.appendChild(h); this.panel.appendChild(el('p', 'sub', s.sub));
-      const reached = CH.save.data.reached;
-      this.panel.appendChild(button(reached > 0 ? s.cont : s.begin, 'primary big', () => CH.Flow.go(reached > 0 ? Math.min(reached, window.CH_STORY.length - 1) : 0)));
+      const sv = CH.save.data, pos = Math.min(sv.pos, window.CH_STORY.length - 1), played = sv.reached > 0;
+      this.panel.appendChild(button(played ? s.cont : s.begin, 'primary big', () => CH.Flow.go(played ? pos : 0)));
+      if (played) this.panel.appendChild(el('p', 'where', this.whereAt(pos)));
       const row = el('div', 'row');
       row.appendChild(button(T().ui.orders, 'ghost', () => this.orders())); row.appendChild(button(T().ui.settings, 'ghost', () => this.menu(false)));
       this.panel.appendChild(row);
+      if (played) this.panel.appendChild(button(s.over, 'quiet', () => this.startOver()));
       const foot = el('p', 'foot', s.foot + ' · '), about = el('a', null, s.about); about.href = 'about/'; foot.appendChild(about); this.panel.appendChild(foot);
+    },
+    /** Where Continue picks up: the day and the next order from there. */
+    whereAt(pos) {
+      const S = window.CH_STORY, st = S.slice(pos).find(x => x.t === 'order'), o = st && window.CH_ORDERS[st.n];
+      return o ? fill(T().title.where, { d: o.day, title: o.title }) : T().days[4].title;
+    },
+    /** Back to Day 1, asked first. The cloths, seals and carved block stay; only the place in the story goes back. */
+    startOver() {
+      const s = T().title, m = $('#menu'), box = el('div', 'slip order'), close = () => { m.className = ''; };
+      m.replaceChildren(); m.className = 'show';
+      box.appendChild(el('h2', null, s.overAsk)); box.appendChild(el('p', null, s.overNote));
+      box.appendChild(button(s.overYes, 'primary', () => { close(); CH.save.data.pos = 0; CH.save.write(); CH.Flow.go(0); }));
+      box.appendChild(button(s.overNo, 'ghost', close)); m.appendChild(box);
     },
     dialog(lines, done) {
       let i = 0; this.clear(); this.panel.className = 'dialog';
       const box = el('div', 'slip talk'); this.panel.appendChild(box);
       const show = () => {
         const L = lines[i]; box.replaceChildren(); sfx('ui', 'paper');
-        if (L.who) { box.appendChild(portrait(L.who, 92)); const tx = el('div', 'tx'); tx.appendChild(el('b', null, T().names[L.who])); tx.appendChild(el('p', null, L.text)); box.appendChild(tx); }
+        let tx = box; // the button sits under the words it answers, inside the slip
+        if (L.who) { box.appendChild(portrait(L.who, 92)); tx = el('div', 'tx'); tx.appendChild(el('b', null, T().names[L.who])); tx.appendChild(el('p', null, L.text)); box.appendChild(tx); }
         else box.appendChild(el('p', 'narr', L.text));
-        if (L.button) box.appendChild(button(L.button, 'primary', () => done()));
+        if (L.button) tx.appendChild(button(L.button, 'primary', () => done()));
         else box.appendChild(el('div', 'tapnext', 'Continue'));
       };
       this.panel.onclick = () => { if (lines[i].button) return; i++; if (i >= lines.length) done(); else show(); };
@@ -229,6 +246,10 @@
         }
         if (CH.Teach) s.appendChild(button(T().ui.tools, 'ghost', () => { close(); CH.Teach.list(); }));
         s.appendChild(button(T().ui.home, 'ghost', () => { close(); CH.Flow.leaveOrder(); CH.Flow.home(); }));
+      }
+      if (!inGame && CH.save.data.reached > 0 && !(CH.Creator && CH.Creator.on)) { // a first visit again, after a second tap
+        const eb = button(T().ui.erase, 'ghost', () => { if (!eb.dataset.sure) { eb.dataset.sure = '1'; eb.textContent = T().ui.eraseSure; eb.classList.add('warn'); return; } CH.save.erase(); close(); CH.Flow.home(); });
+        s.appendChild(eb); s.appendChild(el('p', 'menunote', T().ui.eraseNote));
       }
       s.appendChild(button(inGame ? T().ui.close : 'Done', 'primary', close)); m.appendChild(s);
     },

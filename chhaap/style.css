@@ -44,6 +44,8 @@ button { font: inherit; }
 #panel.title h1 .latin { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(54px, 17vw, 80px); letter-spacing: .03em; color: var(--red); }
 #panel.title h1 .deva { display: block; font-family: var(--display); font-size: 30px; color: var(--ink2); margin-top: 4px; }
 #panel.title .sub { font-family: var(--hand); font-size: 19px; margin: 8px 0 18px; color: var(--ink); }
+#panel.title .where { font-size: 14px; color: var(--ink2); margin: 8px 0 0; }
+#panel.title .btn.quiet { margin-top: 6px; text-decoration: underline; text-underline-offset: 3px; }
 #panel.title .foot { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(46,42,38,.75); margin-top: 18px; }
 #panel.title, #panel.dialog, #panel.day { pointer-events: auto; }
 #panel.title > *, #panel.slipwrap > * { pointer-events: auto; }
@@ -53,7 +55,9 @@ button { font: inherit; }
 .talk .tx p { margin: 2px 0 4px; font-size: 19px; line-height: 1.35; }
 .talk .narr { font-family: var(--hand); font-size: 20px; margin: 6px 4px 10px; line-height: 1.35; }
 .talk .tapnext { position: absolute; right: 12px; bottom: 6px; font-size: 11px; opacity: .72; letter-spacing: .08em; text-transform: uppercase; }
-.talk .btn { position: absolute; right: 12px; bottom: -18px; }
+.talk .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; align-self: stretch; justify-content: flex-end; }
+.talk .btn { align-self: flex-end; margin: 6px 0 2px; }
+.talk > .btn { margin-left: auto; }
 #panel.day { justify-content: center; }
 .daycard { background: var(--red); color: #F6EFE0; padding: 22px 32px; text-align: center; transform: rotate(-2deg); box-shadow: 0 14px 30px rgba(0,0,0,.4); border-radius: 2px; animation: stampin .45s cubic-bezier(.2,1.6,.4,1); }
 .daycard h2 { font-family: var(--display); font-weight: 400; font-size: 34px; margin: 0; }
