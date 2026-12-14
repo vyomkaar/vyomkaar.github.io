@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bhaada · A tempo delivery game · Vyomkaar</title>
+<meta name="description" content="Load a tempo by hand, tie it down and drive it home: over potholes, cows and the ghat in Kesarpur, then through Mumbai's flooded roads, flyovers and railway gates. You are paid bhaada only for what arrives. Free in your browser.">
+<link rel="canonical" href="https://vyomkaar.github.io/bhaada/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#2a1406">
+<meta name="color-scheme" content="light">
+<meta name="author" content="Vyomkaar">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bhaada">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vyomkaar">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="Bhaada · A tempo delivery game">
+<meta property="og:description" content="Load it by hand, tie it down, drive it home. One more pot pays more bhaada, unless it falls. Free in your browser, on phone or computer.">
+<meta property="og:url" content="https://vyomkaar.github.io/bhaada/">
+<meta property="og:image" content="https://vyomkaar.github.io/bhaada/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A painted tempo stacked high with clay pots on a village road, beside the title Bhaada.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bhaada · A tempo delivery game">
+<meta name="twitter:description" content="Load it by hand, tie it down, drive it home. You are paid only for what arrives. Free in your browser.">
+<meta name="twitter:image" content="https://vyomkaar.github.io/bhaada/og.jpg">
+<meta name="twitter:image:alt" content="A painted tempo stacked high with clay pots, beside the title Bhaada.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "@id": "https://vyomkaar.github.io/bhaada/#game",
+  "name": "Bhaada",
+  "alternateName": "भाड़ा",
+  "url": "https://vyomkaar.github.io/bhaada/",
+  "description": "A free browser game about driving a goods tempo in India. You load it by hand, tie the load down and drive it over potholes, speed breakers, cattle and a ghat in a small town, then through Mumbai's monsoon floods, flyovers and railway gates. You are paid only for what arrives, and there are river-crossing and jammed-lane riddles, a daily route and an endless road.",
+  "image": "https://vyomkaar.github.io/bhaada/og.jpg",
+  "genre": ["Physics", "Driving", "Puzzle"],
+  "gamePlatform": ["Web browser", "Android", "iOS", "Windows", "macOS"],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any",
+  "playMode": "SinglePlayer",
+  "inLanguage": ["en", "hi"],
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+  "author": { "@id": "https://vyomkaar.github.io/#org" },
+  "publisher": { "@id": "https://vyomkaar.github.io/#org" }
+}
+</script>
+<link rel="stylesheet" href="fonts/fonts.css?v=864c366a">
+<link rel="stylesheet" href="style.css?v=3e68e3cd">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="boot" class="boot"><b>Bhaada</b><span>Loading the tempo…</span></div>
+<script src="js/boot.js?v=87cfbb91"></script>
+<noscript><p class="boot">Bhaada needs JavaScript switched on.</p></noscript>
+
+<div id="hud" class="hidden">
+  <div class="tl">
+    <div class="job" id="hJob"></div>
+    <div class="cargo" id="hCargo"></div>
+  </div>
+  <div class="tr">
+    <div class="clock" id="hClock">0:00</div>
+    <div class="target" id="hTarget"></div>
+  </div>
+  <div class="bl">
+    <canvas id="hDash" class="dash" aria-label="Dashboard: speed, engine revs, tilt, jolt to the cargo and load"></canvas>
+    <div class="route"><div class="track" id="hTrack"><i id="hMe"></i></div></div>
+  </div>
+  <button id="pauseBtn" class="pausebtn" aria-label="Pause" title="Pause (Esc)"></button>
+  <div id="flashes" class="flashes"></div>
+  <div id="hint" class="hint"></div>
+  <div id="replayTag" class="replaytag hidden">Replay · slowed to a third</div>
+</div>
+
+<div id="rotate" class="rotate"><div class="rphone"></div><b>Turn your phone sideways</b><span>Bhaada is played in landscape.</span></div>
+<div id="touch" class="touch hidden">
+  <div class="pedal brake" data-k="brake"><span>Brake</span></div>
+  <div class="horn" data-k="horn"><span>Horn</span></div>
+  <div class="pedal gas" data-k="gas"><span>Gas</span></div>
+</div>
+
+<div id="gully" class="hidden">
+  <canvas id="gc" aria-label="The lane from above. Drag a vehicle along the way it rolls; a scooter goes any way."></canvas>
+  <div class="panel gpanel">
+    <div class="kicker" id="gRoute"></div>
+    <h2 id="gTitle"></h2>
+    <p class="brief" id="gBrief"></p>
+    <p class="saying" id="gSay"></p>
+    <p class="glog" id="gLog"></p>
+    <table class="stats">
+      <tr><td>Moves</td><td id="gMoves"></td></tr>
+      <tr><td>The fewest</td><td id="gPar"></td></tr>
+      <tr><td>If you get out now</td><td id="gPay"></td></tr>
+    </table>
+    <div class="grow">
+      <button id="gWait" class="btn ghost">Wait</button>
+      <button id="gUndo" class="btn ghost">Undo</button>
+      <button id="gRestart" class="btn ghost">Start again</button>
+    </div>
+    <button id="gBack" class="btn ghost">Back to the register</button>
+  </div>
+</div>
+
+<div id="loadPanel" class="panel hidden">
+  <div class="kicker" id="lRoute"></div>
+  <h2 id="lTitle"></h2>
+  <p class="brief" id="lBrief"></p>
+  <p class="saying" id="lSay"></p>
+  <p class="ustaad hidden" id="lUst"></p>
+  <div id="lCross" class="cross hidden"></div>
+  <div id="lTiles" class="tiles"></div>
+  <p class="kitline" id="lKit"></p>
+  <button id="lRope" class="rope">Tie a rope <b id="lRopes"></b></button>
+  <table class="stats">
+    <tr><td>On the tempo</td><td id="lCount"></td></tr>
+    <tr><td>Weight</td><td id="lKg"></td></tr>
+    <tr><td>If it all arrives</td><td id="lPay"></td></tr>
+  </table>
+  <button id="lGo" class="btn">Drive</button>
+  <button id="lBack" class="linkbtn">← Back to the jobs</button>
+  <div class="howto">Drag cargo onto the tempo. <b>Q</b> / <b>E</b> or the wheel turns what you hold. Right-click takes a piece off.</div>
+</div>
+
+<div id="title" class="card">
+  <div class="kicker">Vyomkaar Labs</div>
+  <h1>Bhaada<span class="mark-deva">भाड़ा</span></h1>
+  <p class="lede hi">“Jitna laado, utna kamao. Bas girna nahi chahiye.”</p>
+  <p class="lede">Load a tempo by hand, tie it down, and drive it over potholes, cows and the ghat, then through Mumbai in the monsoon. You are paid bhaada only for what arrives.</p>
+  <button id="daily" class="jobrow daily"></button>
+  <div id="cityTabs" class="tabs" role="tablist" aria-label="Cities"></div>
+  <p id="cityLine" class="cityline"></p>
+  <div id="jobList" class="jobs"></div>
+  <div class="keys"><span><b>→</b> gas</span><span><b>←</b> brake, hold to reverse</span><span><b>Space</b> horn</span><span><b>R</b> last milestone</span><span><b>Esc</b> pause</span><span><b>M</b> sound</span></div>
+  <div class="foot">Best with sound. Press Enter to start the next job.</div>
+  <button id="shopBtn" class="phonebtn">Pappu's workshop</button>
+  <button id="phoneBtn" class="phonebtn">Call Pappu's garage</button>
+  <button id="aboutBtn" class="phonebtn">About and settings</button>
+</div>
+
+<div id="shop" class="card shop">
+  <div class="kicker">Pappu Auto Garage · workshop</div>
+  <h2>Parts for the tempo</h2>
+  <p class="shopsay">“Har part ka faayda hai, aur har part ka daam. Sirf counter pe nahi, sadak pe bhi.” <span>Every part has its use and its price, and not only at the counter.</span></p>
+  <div class="wallet">In hand <b id="shopCash"></b></div>
+  <div id="shopList" class="parts"></div>
+  <div class="btns"><button id="shopClose" class="btn">Back to the register</button></div>
+</div>
+
+<div id="phone" class="card phone">
+  <div class="kicker">Pappu Auto Garage · phone</div>
+  <div class="pdisp" id="pDisplay">····</div>
+  <div class="psay" id="pSay"></div>
+  <div class="pkeys" id="pKeys"></div>
+  <div class="btns"><button id="pClose" class="btn ghost">Hang up</button><button id="pCall" class="btn">Call</button></div>
+  <ul class="pfound" id="pFound"></ul>
+</div>
+
+<div id="pause" class="card hidden">
+  <h2>Paused</h2>
+  <div class="pbtns">
+    <button id="resume" class="btn">Carry on</button>
+    <button id="restart" class="btn ghost">Start this job again</button>
+    <button id="toJobs" class="btn ghost">Back to the jobs</button>
+  </div>
+  <div class="settings" id="settings"></div>
+</div>
+
+<div id="about" class="card hidden">
+  <div class="kicker">About</div>
+  <h2>Bhaada <span class="mark-deva">भाड़ा</span></h2>
+  <p>Bhaada is the fare for carrying goods. Here it is a tempo, a load, and the roads of Kesarpur and Mumbai: a dairy, a potter's yard, a ghat and a flooded nala, then standing water, flyovers and railway gates. You load by hand, tie down what you can, and are paid for what arrives in one piece.</p>
+  <p>Made by Vyomkaar Labs, an initiative by creatives.srijoy. The art, sound and music are drawn and played by the game itself as it runs: there are no image or audio files. No ads, no sign-in, no tracking. <a href="about/">More about the game, and the credits</a>.</p>
+  <h3>Controls</h3>
+  <table class="keytable">
+    <tr><td><b>→</b> or <b>D</b></td><td>Gas</td></tr>
+    <tr><td><b>←</b> or <b>A</b></td><td>Brake; hold it when stopped to reverse</td></tr>
+    <tr><td><b>Space</b> or <b>H</b></td><td>Horn</td></tr>
+    <tr><td><b>R</b></td><td>Back to the last milestone</td></tr>
+    <tr><td><b>Esc</b></td><td>Pause</td></tr>
+    <tr><td><b>Q</b> / <b>E</b>, wheel</td><td>Turn the piece you are holding</td></tr>
+    <tr><td>Right-click</td><td>Take a piece off the tempo</td></tr>
+  </table>
+  <p class="dim">On a phone, hold it sideways. The pedals and horn are on screen.</p>
+  <div class="settings" id="settings2"></div>
+  <button id="aboutClose" class="btn">Back</button>
+</div>
+
+<div id="results" class="card hidden">
+  <div class="kicker" id="rTo"></div>
+  <blockquote id="rLine"><p class="hi"></p><p class="en"></p><p class="saying" id="rSay"></p></blockquote>
+  <div class="stars" id="rStars"></div>
+  <p class="ustaad hidden" id="rUst"></p>
+  <table class="rows" id="rRows"></table>
+  <div class="total"><span>You take home</span><b id="rPay"></b></div>
+  <div class="btns">
+    <button id="rReplay" class="btn ghost">Watch it again</button>
+    <button id="rClip" class="btn ghost">Save a clip</button>
+    <button id="rShare" class="btn ghost hidden">Share today’s run</button>
+    <button id="rAgain" class="btn ghost">Load again</button>
+    <button id="rNext" class="btn">Next job</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js?v=354b4eb6"></script>
+</body>
+</html>

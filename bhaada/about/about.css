@@ -1,0 +1,42 @@
+/* Chhaap · the about page: a plain, readable document in the game's paper and ink. */
+:root { --paper: #F6EFE0; --paper2: #EFE5CF; --ink: #2E2A26; --ink2: #5A4A3A; --red: #A23B2A; --rule: #D9CCB2; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.65 'Mukta', system-ui, sans-serif; }
+a { color: var(--red); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.top, main, .bottom { max-width: 44rem; margin: 0 auto; padding: 0 20px; }
+.top { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; padding-top: 18px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); font-size: 15px; color: var(--ink2); }
+.top .brand { font: 15px 'Rozha One', Georgia, serif; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+.top nav a { color: var(--ink2); }
+h1, h2, h3 { font-family: 'Rozha One', Georgia, serif; font-weight: 400; line-height: 1.2; color: var(--ink); }
+h1 { font-size: clamp(32px, 7vw, 46px); margin: 36px 0 14px; }
+h1 span { color: var(--red); }
+h2 { font-size: 26px; margin: 44px 0 10px; }
+h3 { font-size: 19px; margin: 26px 0 4px; }
+.lede { font-size: 20px; }
+.play { display: inline-block; margin: 6px 0 4px; padding: 12px 26px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; letter-spacing: .04em; border-radius: 3px; }
+.play:hover { background: var(--red); }
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; }
+dl.facts dt { font-weight: 600; color: var(--ink2); }
+dl.facts dd { margin: 0; }
+dl.glossary dt { font-weight: 600; margin-top: 10px; }
+dl.glossary dd { margin: 0 0 0 18px; color: var(--ink2); }
+ol { padding-left: 22px; }
+li { margin: 4px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+caption { text-align: left; color: var(--ink2); font-size: 15px; padding-bottom: 6px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 8px; border-top: 1px solid var(--rule); }
+thead th { font-weight: 600; color: var(--ink2); border-top: 0; }
+tbody th { font-weight: 600; }
+.faq h3 + p { margin-top: 0; }
+.note { color: var(--ink2); font-size: 16px; border-left: 3px solid var(--red); padding-left: 14px; }
+.bottom { border-top: 1px solid var(--rule); margin-top: 48px; padding-top: 6px; padding-bottom: 40px; font-size: 15px; color: var(--ink2); }
+@media (max-width: 560px) {
+  dl.facts { grid-template-columns: 1fr; gap: 0; }
+  dl.facts dd { margin-bottom: 8px; }
+  table, thead, tbody, tr, th, td { display: block; }
+  thead { display: none; }
+  tbody tr { border-top: 1px solid var(--rule); padding: 8px 0; }
+  th, td { border: 0; padding: 2px 0; }
+}

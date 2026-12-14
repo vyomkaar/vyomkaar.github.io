@@ -6,6 +6,8 @@ Find Vyomkaar on [YouTube](https://www.youtube.com/@vyomkaar) and [Instagram](ht
 
 ## Games
 
+- [Bhaada](https://vyomkaar.github.io/bhaada/): a free browser game about driving a goods tempo in India. The player loads the tempo by hand, ties the load down with a few ropes and drives it to whoever is waiting, paid only for what arrives whole: milk cans, clay pots, eggs, goats and gas cylinders in the small town of Kesarpur, then fish, mangoes, dabbas, cement, a Ganpati murti and relief supplies through Mumbai's monsoon floods, flyovers, sea link gusts and railway gates. Nineteen jobs, river-crossing riddles in Kesarpur and jammed-lane sliding-block riddles in Mumbai, a daily route and an endless road with a diesel tank. Two to five minutes a job. Plays on a phone held sideways or on a computer.
+- [About Bhaada](https://vyomkaar.github.io/bhaada/about/): how to play, the jobs in both cities, the riddles, a glossary of road words (bhaada, tempo, ghat, nala, haat, ustaad, paheli), and answers to common questions.
 - [Chhaap](https://vyomkaar.github.io/chhaap/): a free browser game about hand block printing in Bagru, Rajasthan, India. Over four days before a family wedding, the player prints twelve cloths by hand with wooden blocks, syahi and begar pastes, dabu mud resist and indigo, then carves their own block for the bride's odhni. About 20–30 minutes for the story, then a daily order. Plays on phone, tablet or computer; touch, mouse or keyboard. Released 5 December 2026; updated to 1.1 on 6 December 2026 (keeping the boil's fire, keeping indigo cloth damp in the sun, pins, the scraper, blotting and rinsing blocks, Dadosa's reading of each finished cloth, and the player's own cloths on the courtyard line).
 - [About Chhaap](https://vyomkaar.github.io/chhaap/about/): how to play, the twelve orders, the real craft behind the game (syahi, begar, the alizarin boil, dabu, indigo), a glossary, and answers to common questions.
 
@@ -16,3 +18,11 @@ Find Vyomkaar on [YouTube](https://www.youtube.com/@vyomkaar) and [Instagram](ht
 - Price: free; no ads, no purchases, no sign-up.
 - Setting: Bagru, a town of Chhipa printing families near Jaipur, Rajasthan. The family and story are fictional; the craft process follows published sources.
 - Made with: hand-written JavaScript and Canvas; all art drawn in code, all sound synthesised in the browser; fonts under the SIL Open Font License.
+
+## Key facts about Bhaada
+
+- Name: Bhaada (भाड़ा, the fare for carrying goods, in Hindi).
+- Genre: physics driving and loading game with logic riddles; single player.
+- Price: free; no ads, no purchases, no sign-up.
+- Setting: Kesarpur, a fictional small town with a dairy, a potter's yard, a ghat road and a nala that floods; and Mumbai, with its real landmarks drawn as silhouettes. All people, shops and businesses are fictional.
+- Made with: hand-written JavaScript, Canvas and the planck.js physics engine; all art drawn in code, all sound synthesised in the browser; fonts under the SIL Open Font License.
