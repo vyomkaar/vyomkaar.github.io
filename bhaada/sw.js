@@ -2,8 +2,8 @@
  * visit. Requests go to the network first and ask the server whether a file changed (not the browser's own cache), so
  * an update arrives whole rather than half old, half new; whatever was last fetched is kept. Only the game's own files
  * are handled; everything, fonts included, is served from this site. */
-const CACHE = 'bhaada-v1';
-const FONTS = ['mukta-400', 'mukta-500', 'mukta-600', 'mukta-700', 'rozha-one-400']
+const CACHE = 'bhaada-v2';
+const FONTS = ['mukta-400', 'mukta-500', 'mukta-600', 'mukta-700', 'rozha-one-400', 'khand-500', 'khand-600', 'yatra-one-400']
   .flatMap((f) => [`fonts/${f}-latin.woff2`, `fonts/${f}-devanagari.woff2`]);   // latin-ext is stored when first used
 const FILES = ['./', 'style.css', 'fonts/fonts.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png',
   'js/boot.js', 'js/main.js', 'js/cities.js', 'js/garage.js', 'js/daily.js', 'js/endless.js', 'js/mumbai.js', 'js/mumbai-art.js', 'js/world.js',
