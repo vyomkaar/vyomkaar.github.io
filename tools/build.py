@@ -27,6 +27,15 @@ KEEP_MD = {'CREDITS.md'}
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; "
        "font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; "
        "worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
+# Per game, extra sources: Bhaada counts plays with GoatCounter, an image request to this one address.
+CSP_EXTRA = {'bhaada': {'img-src': 'https://vyomkaar.goatcounter.com/count'}}
+
+
+def csp_for(slug):
+    out = CSP
+    for directive, src in CSP_EXTRA.get(slug, {}).items():
+        out = re.sub(rf"({directive} [^;]*)", rf"\1 {src}", out, count=1)
+    return out
 
 
 def ignore(folder, names):
@@ -136,7 +145,7 @@ def build(only=None):
         for page in dst.rglob('*.html'):
             html = page.read_text(encoding='utf-8')
             if 'Content-Security-Policy' not in html:
-                tag = f'<meta http-equiv="Content-Security-Policy" content="{CSP}">'
+                tag = f'<meta http-equiv="Content-Security-Policy" content="{csp_for(slug)}">'
                 html, n = re.subn(r'(<meta charset="utf-8">\n)', r'\1' + tag + '\n', html, count=1)
                 if not n:
                     sys.exit(f'no charset meta in {page}')

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://vyomkaar.goatcounter.com/count; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bhaada · A tempo delivery game · Vyomkaar</title>
 <meta name="description" content="Load a tempo by hand, tie it down and drive it home: over potholes, cows and the ghat in Kesarpur, then through Mumbai's flooded roads, flyovers and railway gates. You are paid bhaada only for what arrives. Free in your browser.">
@@ -59,31 +59,31 @@
 <link rel="stylesheet" href="fonts/fonts.css?v=64835bc1">
 <link rel="stylesheet" href="style.css?v=59c88cb2">
 <!-- the modules main.js imports, fetched side by side instead of one after another -->
-<link rel="modulepreload" href="js/world.js?v=18aaa23b">
+<link rel="modulepreload" href="js/world.js?v=e2fc7501">
 <link rel="modulepreload" href="js/vendor/planck.mjs?v=49a686ad">
-<link rel="modulepreload" href="js/tuning.js?v=18aaa23b">
-<link rel="modulepreload" href="js/jobs.js?v=18aaa23b">
-<link rel="modulepreload" href="js/endless.js?v=18aaa23b">
-<link rel="modulepreload" href="js/daily.js?v=18aaa23b">
-<link rel="modulepreload" href="js/cities.js?v=18aaa23b">
-<link rel="modulepreload" href="js/mumbai.js?v=18aaa23b">
-<link rel="modulepreload" href="js/garage.js?v=18aaa23b">
-<link rel="modulepreload" href="js/crossing.js?v=18aaa23b">
-<link rel="modulepreload" href="js/gully.js?v=18aaa23b">
-<link rel="modulepreload" href="js/gully-ui.js?v=18aaa23b">
-<link rel="modulepreload" href="js/draw.js?v=18aaa23b">
-<link rel="modulepreload" href="js/cattle.js?v=18aaa23b">
-<link rel="modulepreload" href="js/riddle-art.js?v=18aaa23b">
-<link rel="modulepreload" href="js/scenery.js?v=18aaa23b">
-<link rel="modulepreload" href="js/mumbai-art.js?v=18aaa23b">
-<link rel="modulepreload" href="js/dash.js?v=18aaa23b">
-<link rel="modulepreload" href="js/audio.js?v=18aaa23b">
-<link rel="modulepreload" href="js/bot.js?v=18aaa23b">
+<link rel="modulepreload" href="js/tuning.js?v=e2fc7501">
+<link rel="modulepreload" href="js/jobs.js?v=e2fc7501">
+<link rel="modulepreload" href="js/endless.js?v=e2fc7501">
+<link rel="modulepreload" href="js/daily.js?v=e2fc7501">
+<link rel="modulepreload" href="js/cities.js?v=e2fc7501">
+<link rel="modulepreload" href="js/mumbai.js?v=e2fc7501">
+<link rel="modulepreload" href="js/garage.js?v=e2fc7501">
+<link rel="modulepreload" href="js/crossing.js?v=e2fc7501">
+<link rel="modulepreload" href="js/gully.js?v=e2fc7501">
+<link rel="modulepreload" href="js/gully-ui.js?v=e2fc7501">
+<link rel="modulepreload" href="js/draw.js?v=e2fc7501">
+<link rel="modulepreload" href="js/cattle.js?v=e2fc7501">
+<link rel="modulepreload" href="js/riddle-art.js?v=e2fc7501">
+<link rel="modulepreload" href="js/scenery.js?v=e2fc7501">
+<link rel="modulepreload" href="js/mumbai-art.js?v=e2fc7501">
+<link rel="modulepreload" href="js/dash.js?v=e2fc7501">
+<link rel="modulepreload" href="js/audio.js?v=e2fc7501">
+<link rel="modulepreload" href="js/bot.js?v=e2fc7501">
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="boot" class="boot"><b>Bhaada</b><span>Loading the tempo…</span></div>
-<script src="js/boot.js?v=18aaa23b"></script>
+<script src="js/boot.js?v=e2fc7501"></script>
 <noscript><p class="boot">Bhaada needs JavaScript switched on.</p></noscript>
 
 <!-- the title card comes first, so its h1 is the first heading on the page -->
@@ -205,7 +205,7 @@
   <div class="kicker">About</div>
   <h2>Bhaada <span class="mark-deva">भाड़ा</span></h2>
   <p>Bhaada is the fare for carrying goods. Here it is a tempo, a load, and the roads of Kesarpur and Mumbai: a dairy, a potter's yard, a ghat and a flooded nala, then standing water, flyovers and railway gates. You load by hand, tie down what you can, and are paid for what arrives in one piece.</p>
-  <p>Made by Vyomkaar Labs, an initiative by creatives.srijoy. The art, sound and music are drawn and played by the game itself as it runs: there are no image or audio files. No ads, no sign-in, no tracking. <a href="about/">More about the game, and the credits</a>.</p>
+  <p>Made by Vyomkaar Labs, an initiative by creatives.srijoy. The art, sound and music are drawn and played by the game itself as it runs: there are no image or audio files. No ads, no sign-in, no cookies; plays are counted without any personal data. <a href="about/">More about the game, and the credits</a>.</p>
   <h3>Controls</h3>
   <table class="keytable">
     <tr><td><b>→</b> or <b>D</b></td><td>Gas</td></tr>
@@ -242,6 +242,6 @@
   <div class="btns"><button id="oopsCopy" class="btn ghost">Copy what happened</button><button id="oopsClose" class="btn ghost">Close</button></div>
 </div>
 
-<script type="module" src="js/main.js?v=18aaa23b"></script>
+<script type="module" src="js/main.js?v=e2fc7501"></script>
 </body>
 </html>
