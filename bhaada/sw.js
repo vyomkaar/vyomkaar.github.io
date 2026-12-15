@@ -1,14 +1,15 @@
 /* Bhaada · offline copy. The game's files are stored when the worker installs, so it plays offline from the first
- * visit. Requests go to the network first and ask the server whether a file changed (not the browser's own cache), so
- * an update arrives whole rather than half old, half new; whatever was last fetched is kept. Only the game's own files
- * are handled; everything, fonts included, is served from this site. */
-const CACHE = 'bhaada-v2';
+ * visit. On the public site every script and stylesheet has a stamped name (main.js?v=<hash>, added by the build,
+ * which also stamps the list below and names the cache after the build). A stamped file never changes under that
+ * name, so it comes straight from the cache; fonts too. Pages, the manifest and icons go to the network first and ask
+ * the server whether they changed, so a new version arrives whole. Only the game's own files are handled. */
+const CACHE = 'bhaada-22aa1893';
 const FONTS = ['mukta-400', 'mukta-500', 'mukta-600', 'mukta-700', 'rozha-one-400', 'khand-500', 'khand-600', 'yatra-one-400']
   .flatMap((f) => [`fonts/${f}-latin.woff2`, `fonts/${f}-devanagari.woff2`]);   // latin-ext is stored when first used
-const FILES = ['./', 'style.css', 'fonts/fonts.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png',
-  'js/boot.js', 'js/main.js', 'js/cities.js', 'js/garage.js', 'js/daily.js', 'js/endless.js', 'js/mumbai.js', 'js/mumbai-art.js', 'js/world.js',
-  'js/jobs.js', 'js/tuning.js', 'js/draw.js', 'js/scenery.js', 'js/cattle.js', 'js/dash.js', 'js/audio.js', 'js/bot.js', 'js/crossing.js',
-  'js/riddle-art.js', 'js/gully.js', 'js/gully-ui.js', 'js/vendor/planck.mjs', 'about/', 'about/about.css', ...FONTS];
+const FILES = ['./', 'style.css?v=59c88cb2', 'fonts/fonts.css?v=64835bc1', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png',
+  'js/boot.js?v=18aaa23b', 'js/main.js?v=18aaa23b', 'js/cities.js?v=18aaa23b', 'js/garage.js?v=18aaa23b', 'js/daily.js?v=18aaa23b', 'js/endless.js?v=18aaa23b', 'js/mumbai.js?v=18aaa23b', 'js/mumbai-art.js?v=18aaa23b', 'js/world.js?v=18aaa23b',
+  'js/jobs.js?v=18aaa23b', 'js/tuning.js?v=18aaa23b', 'js/draw.js?v=18aaa23b', 'js/scenery.js?v=18aaa23b', 'js/cattle.js?v=18aaa23b', 'js/dash.js?v=18aaa23b', 'js/audio.js?v=18aaa23b', 'js/bot.js?v=18aaa23b', 'js/crossing.js?v=18aaa23b',
+  'js/riddle-art.js?v=18aaa23b', 'js/gully.js?v=18aaa23b', 'js/gully-ui.js?v=18aaa23b', 'js/vendor/planck.mjs?v=49a686ad', 'about/', 'about/about.css?v=a91cd805', ...FONTS];
 
 self.addEventListener('install', (e) => e.waitUntil(
   caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting())
@@ -20,8 +21,14 @@ self.addEventListener('fetch', (e) => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url), scope = new URL(self.registration.scope);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
-  // the built site stamps links with ?v=<hash>: a file is kept under its plain name, so one copy of each is stored
-  // (the newest) and offline it is found whatever stamp the page asks for
+  if (url.searchParams.has('v') || url.pathname.includes('/fonts/')) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      return res;
+    })).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || Response.error())));
+    return;
+  }
+  // anything else is kept under its plain name, so one copy of each is stored (the newest)
   const key = req.mode === 'navigate' ? req : url.origin + url.pathname;
   e.respondWith(fetch(req, { cache: 'no-cache' }).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key, copy)); }

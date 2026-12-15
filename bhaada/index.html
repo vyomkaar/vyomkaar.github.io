@@ -56,14 +56,53 @@
   "publisher": { "@id": "https://vyomkaar.github.io/#org" }
 }
 </script>
-<link rel="stylesheet" href="fonts/fonts.css?v=1e38625b">
-<link rel="stylesheet" href="style.css?v=3e68e3cd">
+<link rel="stylesheet" href="fonts/fonts.css?v=64835bc1">
+<link rel="stylesheet" href="style.css?v=59c88cb2">
+<!-- the modules main.js imports, fetched side by side instead of one after another -->
+<link rel="modulepreload" href="js/world.js?v=18aaa23b">
+<link rel="modulepreload" href="js/vendor/planck.mjs?v=49a686ad">
+<link rel="modulepreload" href="js/tuning.js?v=18aaa23b">
+<link rel="modulepreload" href="js/jobs.js?v=18aaa23b">
+<link rel="modulepreload" href="js/endless.js?v=18aaa23b">
+<link rel="modulepreload" href="js/daily.js?v=18aaa23b">
+<link rel="modulepreload" href="js/cities.js?v=18aaa23b">
+<link rel="modulepreload" href="js/mumbai.js?v=18aaa23b">
+<link rel="modulepreload" href="js/garage.js?v=18aaa23b">
+<link rel="modulepreload" href="js/crossing.js?v=18aaa23b">
+<link rel="modulepreload" href="js/gully.js?v=18aaa23b">
+<link rel="modulepreload" href="js/gully-ui.js?v=18aaa23b">
+<link rel="modulepreload" href="js/draw.js?v=18aaa23b">
+<link rel="modulepreload" href="js/cattle.js?v=18aaa23b">
+<link rel="modulepreload" href="js/riddle-art.js?v=18aaa23b">
+<link rel="modulepreload" href="js/scenery.js?v=18aaa23b">
+<link rel="modulepreload" href="js/mumbai-art.js?v=18aaa23b">
+<link rel="modulepreload" href="js/dash.js?v=18aaa23b">
+<link rel="modulepreload" href="js/audio.js?v=18aaa23b">
+<link rel="modulepreload" href="js/bot.js?v=18aaa23b">
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="boot" class="boot"><b>Bhaada</b><span>Loading the tempo…</span></div>
-<script src="js/boot.js?v=87cfbb91"></script>
+<script src="js/boot.js?v=18aaa23b"></script>
 <noscript><p class="boot">Bhaada needs JavaScript switched on.</p></noscript>
+
+<!-- the title card comes first, so its h1 is the first heading on the page -->
+<div id="title" class="card">
+  <div class="kicker">Vyomkaar Labs</div>
+  <h1>Bhaada<span class="mark-deva">भाड़ा</span></h1>
+  <p class="lede hi">“Jitna laado, utna kamao. Bas girna nahi chahiye.”</p>
+  <p class="lede">Load a tempo by hand, tie it down, and drive it over potholes, cows and the ghat, then through Mumbai in the monsoon. You are paid bhaada only for what arrives.</p>
+  <button id="daily" class="jobrow daily"></button>
+  <div id="cityTabs" class="tabs" role="tablist" aria-label="Cities"></div>
+  <p id="cityLine" class="cityline"></p>
+  <div id="jobList" class="jobs"></div>
+  <div class="keys"><span><b>→</b> gas</span><span><b>←</b> brake, hold to reverse</span><span><b>Space</b> horn</span><span><b>R</b> last milestone</span><span><b>Esc</b> pause</span><span><b>M</b> sound</span></div>
+  <div class="foot">Best with sound. Press Enter to start the next job.</div>
+  <button id="shopBtn" class="phonebtn">Pappu's workshop</button>
+  <button id="phoneBtn" class="phonebtn">Call Pappu's garage</button>
+  <button id="aboutBtn" class="phonebtn">About and settings</button>
+  <button id="fullBtn" class="phonebtn hidden">Play full screen</button>
+</div>
 
 <div id="hud" class="hidden">
   <div class="tl">
@@ -133,21 +172,6 @@
   <div class="howto">Drag cargo onto the tempo. <b>Q</b> / <b>E</b> or the wheel turns what you hold. Right-click takes a piece off.</div>
 </div>
 
-<div id="title" class="card">
-  <div class="kicker">Vyomkaar Labs</div>
-  <h1>Bhaada<span class="mark-deva">भाड़ा</span></h1>
-  <p class="lede hi">“Jitna laado, utna kamao. Bas girna nahi chahiye.”</p>
-  <p class="lede">Load a tempo by hand, tie it down, and drive it over potholes, cows and the ghat, then through Mumbai in the monsoon. You are paid bhaada only for what arrives.</p>
-  <button id="daily" class="jobrow daily"></button>
-  <div id="cityTabs" class="tabs" role="tablist" aria-label="Cities"></div>
-  <p id="cityLine" class="cityline"></p>
-  <div id="jobList" class="jobs"></div>
-  <div class="keys"><span><b>→</b> gas</span><span><b>←</b> brake, hold to reverse</span><span><b>Space</b> horn</span><span><b>R</b> last milestone</span><span><b>Esc</b> pause</span><span><b>M</b> sound</span></div>
-  <div class="foot">Best with sound. Press Enter to start the next job.</div>
-  <button id="shopBtn" class="phonebtn">Pappu's workshop</button>
-  <button id="phoneBtn" class="phonebtn">Call Pappu's garage</button>
-  <button id="aboutBtn" class="phonebtn">About and settings</button>
-</div>
 
 <div id="shop" class="card shop">
   <div class="kicker">Pappu Auto Garage · workshop</div>
@@ -213,6 +237,11 @@
   </div>
 </div>
 
-<script type="module" src="js/main.js?v=354b4eb6"></script>
+<div id="oops" class="oops hidden" role="status">
+  <p>Something went wrong in the game. Reloading usually fixes it. If it keeps happening, copy what happened and send it to us on Instagram, @the.creative.sandbox.</p>
+  <div class="btns"><button id="oopsCopy" class="btn ghost">Copy what happened</button><button id="oopsClose" class="btn ghost">Close</button></div>
+</div>
+
+<script type="module" src="js/main.js?v=18aaa23b"></script>
 </body>
 </html>
