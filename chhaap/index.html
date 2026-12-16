@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://vyomkaar.goatcounter.com/count; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chhaap · A hand block printing game · Vyomkaar</title>
 <meta name="description" content="Print twelve cloths for a Rajasthani wedding by hand: ink and strike wooden blocks, boil begar for red, keep white flowers from the indigo with dabu mud. Free in your browser.">
@@ -58,8 +58,8 @@
 </script>
 <link rel="preload" href="fonts/rozha-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/mukta-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts/fonts.css?v=11865fc1">
-<link rel="stylesheet" href="style.css?v=5c8022b2">
+<link rel="stylesheet" href="fonts/fonts.css?v=1a97b5d2">
+<link rel="stylesheet" href="style.css?v=87fd01f8">
 </head>
 <body>
 <noscript><p class="noscript">Chhaap is a game that runs in your browser and needs JavaScript. <a href="about/">Read about the game</a>.</p></noscript>
@@ -72,32 +72,36 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="menu"></div>
 </div>
-<script src="js/core.js?v=33038908"></script>
-<script src="js/art/art.js?v=14e6c208"></script>
-<script src="js/art/scenes.js?v=5a9fe501"></script>
-<script src="js/art/scenes-process.js?v=b859517d"></script>
-<script src="js/art/motifs-more.js?v=e73a22f7"></script>
-<script src="js/art/scenes-story.js?v=8c7922e7"></script>
-<script src="js/audio.js?v=9ff536b9"></script>
-<script src="js/audio-music.js?v=6641d946"></script>
-<script src="js/audio-story.js?v=52770344"></script>
-<script src="js/data/orders.js?v=85a46e95"></script>
-<script src="js/data/script.js?v=87d8c21a"></script>
-<script src="js/cloth.js?v=2f4bf214"></script>
-<script src="js/score.js?v=faf7dac6"></script>
-<script src="js/workshop.js?v=0b103e39"></script>
-<script src="js/workshop-rules.js?v=78e1b1f8"></script>
-<script src="js/teach.js?v=63273dec"></script>
-  <script src="js/feedback.js?v=b0ebc7e9"></script>
-  <script src="js/ambient.js?v=f680fd64"></script>
-  <script src="js/line.js?v=a3c0939b"></script>
-<script src="js/process.js?v=050cdd5b"></script>
-<script src="js/ui.js?v=f7c83778"></script>
-<script src="js/story.js?v=e2e6d732"></script>
-<script src="js/carve.js?v=39e6228c"></script>
-<script src="js/meta.js?v=58ce163a"></script>
-<script src="js/daily.js?v=2709ec6c"></script>
-<script src="js/creator.js?v=adbb104b"></script>
-<script src="js/main.js?v=b8ab8448"></script>
+<div id="oops" class="oops" role="status" hidden>
+  <p>Something went wrong in the game. Reloading usually fixes it, and every cloth you have finished is kept. If it keeps happening, copy what happened and send it to us on Instagram, @the.creative.sandbox.</p>
+  <div class="btns"><button id="oopsCopy" class="btn ghost" type="button">Copy what happened</button><button id="oopsClose" class="btn ghost" type="button">Close</button></div>
+</div>
+<script src="js/core.js?v=77b82ce9"></script>
+<script src="js/art/art.js?v=285c4faf"></script>
+<script src="js/art/scenes.js?v=6f02963a"></script>
+<script src="js/art/scenes-process.js?v=f5f5389e"></script>
+<script src="js/art/motifs-more.js?v=6a0878ce"></script>
+<script src="js/art/scenes-story.js?v=210bf371"></script>
+<script src="js/audio.js?v=d42316b9"></script>
+<script src="js/audio-music.js?v=f5ed5b61"></script>
+<script src="js/audio-story.js?v=dc6f341d"></script>
+<script src="js/data/orders.js?v=ca9934dc"></script>
+<script src="js/data/script.js?v=3bbe9b91"></script>
+<script src="js/cloth.js?v=5763335a"></script>
+<script src="js/score.js?v=9a12b02a"></script>
+<script src="js/workshop.js?v=48efd279"></script>
+<script src="js/workshop-rules.js?v=f216cdd3"></script>
+<script src="js/teach.js?v=9ef7ed86"></script>
+  <script src="js/feedback.js?v=5e74e5d6"></script>
+  <script src="js/ambient.js?v=8e9830bd"></script>
+  <script src="js/line.js?v=dbc0ee61"></script>
+<script src="js/process.js?v=5b6244a5"></script>
+<script src="js/ui.js?v=4c1317e7"></script>
+<script src="js/story.js?v=87b507de"></script>
+<script src="js/carve.js?v=c97517ef"></script>
+<script src="js/meta.js?v=ce2ee1f2"></script>
+<script src="js/daily.js?v=2034e38b"></script>
+<script src="js/creator.js?v=cd407839"></script>
+<script src="js/main.js?v=9ff8faab"></script>
 </body>
 </html>

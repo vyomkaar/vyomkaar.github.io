@@ -6,11 +6,12 @@ Content-Security-Policy to every HTML page of the game, and stamps each local sc
 with a short hash of the file (style.css?v=1a2b3c4d). A new page then asks for new files by name, so no cache
 between the site and the player (the CDN's or the browser's) can hand out half old, half new.
 
-Games listed in VERSIONED go further (Bhaada):
+Games listed in VERSIONED go further (Chhaap and Bhaada):
 - their scripts and stylesheets are minified with esbuild, when the game has it installed (npm install in the game);
 - every module import is stamped too, so the whole module graph has versioned names. The physics engine
   (js/vendor) is stamped by its own hash, so it stays cached across updates. The game's own modules import
-  each other in a cycle, so they share one stamp: the hash of all of them together;
+  each other in a cycle, so they share one stamp: the hash of all of them together. A game of plain scripts
+  that import nothing (Chhaap) keeps one stamp per file, so an update fetches only the files that changed;
 - the offline worker's file list is stamped the same way, and its cache is named after the build, so a new
   version installs a new worker. The worker serves stamped files from its cache without asking the network.
 """
@@ -20,15 +21,16 @@ SITE = pathlib.Path(__file__).resolve().parent.parent
 GAMES = {'chhaap': SITE.parent / 'games' / '01-chhaap', 'bhaada': SITE.parent / 'games' / '02-bhaada'}
 SKIP = {'.git', '.claude', '_dev', '.gitignore', 'README.md', '.wt', 'node_modules', 'showcase-video', 'skills-lock.json', 'package.json',
         'package-lock.json', 'tools'}
-VERSIONED = {'bhaada'}
+VERSIONED = {'chhaap', 'bhaada'}
 LIMIT = 20 * 1024 * 1024   # a game is a few megabytes; anything bigger means a development folder slipped in
 KEEP_MD = {'CREDITS.md'}
 
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; "
        "font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; "
        "worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
-# Per game, extra sources: Bhaada counts plays with GoatCounter, an image request to this one address.
-CSP_EXTRA = {'bhaada': {'img-src': 'https://vyomkaar.goatcounter.com/count'}}
+# Per game, extra sources: both games count plays with GoatCounter, an image request to this one address.
+CSP_EXTRA = {'chhaap': {'img-src': 'https://vyomkaar.goatcounter.com/count'},
+             'bhaada': {'img-src': 'https://vyomkaar.goatcounter.com/count'}}
 
 
 def csp_for(slug):
@@ -70,8 +72,15 @@ def minify(src, dst):
     files = [str(p.relative_to(dst)) for p in dst.rglob('*') if p.suffix in ('.js', '.mjs', '.css') and p.name != 'sw.js']
     before = sum((dst / f).stat().st_size for f in files)
     opts = ['--minify', '--keep-names', '--charset=utf8', '--legal-comments=inline', '--allow-overwrite', '--log-level=warning']
+    js = [f for f in files if f.endswith('.js')]
+    # Plain scripts (Chhaap) share one global scope: each is wrapped in its own arrow function, or the helpers
+    # esbuild adds at the top of every file (var d = ...) would overwrite each other between files. (Not
+    # --format=iife: that reads a file's `typeof module` check as CommonJS and changes what the file exports.)
+    plain = js and not any(IMPORT.search((dst / f).read_text(encoding='utf-8')) for f in js)
+    run = lambda names, *more: names and subprocess.run(['node', str(tool), *names, *opts, *more, '--outdir=.', '--outbase=.'], cwd=dst, check=True)
+    run(js, *(['--banner:js=(()=>{', '--footer:js=})();'] if plain else []))
+    run([f for f in files if f.endswith('.css')])
     # esbuild names its output .js, so an .mjs file is written to its own name one at a time
-    subprocess.run(['node', str(tool), *[f for f in files if not f.endswith('.mjs')], *opts, '--outdir=.', '--outbase=.'], cwd=dst, check=True)
     for f in (f for f in files if f.endswith('.mjs')):
         subprocess.run(['node', str(tool), f, *opts, f'--outfile={f}'], cwd=dst, check=True)
     after = sum((dst / f).stat().st_size for f in files)
@@ -81,8 +90,10 @@ def minify(src, dst):
 def version_modules(dst):
     """Stamp every module import; returns {file: version} for the pages and the worker."""
     js = dst / 'js'
-    vendor = {p.resolve(): h8(p.read_bytes()) for p in (js / 'vendor').rglob('*.mjs')}
+    vendor = {p.resolve(): h8(p.read_bytes()) for p in (js / 'vendor').rglob('*.mjs')} if (js / 'vendor').is_dir() else {}
     mods = sorted(p.resolve() for p in js.rglob('*.js') if 'vendor' not in p.parts)
+    if not any(IMPORT.search(p.read_text(encoding='utf-8')) for p in mods):   # plain scripts: each file its own stamp
+        return {**vendor, **{p: h8(p.read_bytes()) for p in mods}}
     def rewrite(p, game_v):
         def sub(m):
             f = (p.parent / m.group(2)).resolve()
