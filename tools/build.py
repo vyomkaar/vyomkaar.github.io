@@ -110,6 +110,23 @@ def version_modules(dst):
     return {**vendor, **{p: game_v for p in mods}}
 
 
+def check_lists(dst):
+    """Every module must be in the worker's list (or it is missing offline after an update) and, on a page that
+    preloads its modules, preloaded too. Checked before anything is stamped; stops the build with the names."""
+    mods = sorted(p.relative_to(dst).as_posix() for p in dst.rglob('*') if p.suffix in ('.js', '.mjs') and p.name != 'sw.js')
+    sw = dst / 'sw.js'
+    if sw.exists():
+        listed = set(re.findall(r"'([\w./-]+\.(?:m?js|css))'", sw.read_text(encoding='utf-8')))
+        if missing := [m for m in mods if m not in listed]:
+            sys.exit(f'{dst.name}: add to the FILES list in sw.js, or it is not stored for offline play: {missing}')
+    page = dst / 'index.html'
+    html = page.read_text(encoding='utf-8')
+    pre = set(re.findall(r'rel="modulepreload" href="([^"?]+)', html)) | set(re.findall(r'<script[^>]+src="([^"?]+)', html))
+    if any('modulepreload' in l for l in html.splitlines()):
+        if missing := [m for m in mods if m.startswith('js/') and m not in pre]:
+            sys.exit(f'{dst.name}: add a <link rel="modulepreload"> in index.html for {missing}')
+
+
 def stamp_worker(dst, vmap):
     """Stamp the offline worker's file list and name its cache after this build."""
     sw = dst / 'sw.js'
@@ -148,6 +165,7 @@ def build(only=None):
         shutil.copytree(src, dst, ignore=ignore)
         vmap = {}
         if slug in VERSIONED:
+            check_lists(dst)
             minify(src, dst)
             vmap = version_modules(dst)
             for css in dst.rglob('*.css'):
