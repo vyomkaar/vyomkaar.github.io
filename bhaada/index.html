@@ -41,7 +41,7 @@
   "name": "Bhaada",
   "alternateName": "भाड़ा",
   "url": "https://vyomkaar.github.io/bhaada/",
-  "description": "A free browser game about driving a goods tempo in India. You load it by hand, tie the load down and drive it over potholes, speed breakers, cattle and a ghat in a small town, then through Mumbai's monsoon floods, flyovers and railway gates. You are paid only for what arrives, and there are river-crossing and jammed-lane riddles, a daily route and an endless road.",
+  "description": "A free browser game about driving a goods tempo in India. You load it by hand, tie the load down and drive it over potholes, speed breakers, cattle and a ghat in a small town, then through Mumbai's monsoon floods, flyovers and railway gates. You are paid only for what arrives. There are 25 jobs, among them runs after dark, drops on the way, loads back and a breakdown to tow home, river-crossing and jammed-lane riddles, a daily route with festival weeks, and an endless road. It plays in English or Hindi.",
   "image": "https://vyomkaar.github.io/bhaada/og.jpg",
   "genre": ["Physics", "Driving", "Puzzle"],
   "gamePlatform": ["Web browser", "Android", "iOS", "Windows", "macOS"],
@@ -51,6 +51,7 @@
   "inLanguage": ["en", "hi"],
   "isAccessibleForFree": true,
   "datePublished": "2026-12-15",
+  "dateModified": "2026-12-17",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
   "author": { "@id": "https://vyomkaar.github.io/#org" },
   "publisher": { "@id": "https://vyomkaar.github.io/#org" }
@@ -59,34 +60,34 @@
 <link rel="stylesheet" href="fonts/fonts.css?v=64835bc1">
 <link rel="stylesheet" href="style.css?v=ee700b59">
 <!-- the modules main.js imports, fetched side by side instead of one after another -->
-<link rel="modulepreload" href="js/world.js?v=66ccdf41">
+<link rel="modulepreload" href="js/world.js?v=9b19d1d8">
 <link rel="modulepreload" href="js/vendor/planck.mjs?v=49a686ad">
-<link rel="modulepreload" href="js/tuning.js?v=66ccdf41">
-<link rel="modulepreload" href="js/jobs.js?v=66ccdf41">
-<link rel="modulepreload" href="js/endless.js?v=66ccdf41">
-<link rel="modulepreload" href="js/daily.js?v=66ccdf41">
-<link rel="modulepreload" href="js/cities.js?v=66ccdf41">
-<link rel="modulepreload" href="js/extras.js?v=66ccdf41">
-<link rel="modulepreload" href="js/festivals.js?v=66ccdf41">
-<link rel="modulepreload" href="js/lang.js?v=66ccdf41">
-<link rel="modulepreload" href="js/mumbai.js?v=66ccdf41">
-<link rel="modulepreload" href="js/garage.js?v=66ccdf41">
-<link rel="modulepreload" href="js/crossing.js?v=66ccdf41">
-<link rel="modulepreload" href="js/gully.js?v=66ccdf41">
-<link rel="modulepreload" href="js/gully-ui.js?v=66ccdf41">
-<link rel="modulepreload" href="js/draw.js?v=66ccdf41">
-<link rel="modulepreload" href="js/cattle.js?v=66ccdf41">
-<link rel="modulepreload" href="js/riddle-art.js?v=66ccdf41">
-<link rel="modulepreload" href="js/scenery.js?v=66ccdf41">
-<link rel="modulepreload" href="js/mumbai-art.js?v=66ccdf41">
-<link rel="modulepreload" href="js/dash.js?v=66ccdf41">
-<link rel="modulepreload" href="js/audio.js?v=66ccdf41">
-<link rel="modulepreload" href="js/bot.js?v=66ccdf41">
+<link rel="modulepreload" href="js/tuning.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/jobs.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/endless.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/daily.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/cities.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/extras.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/festivals.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/lang.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/mumbai.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/garage.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/crossing.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/gully.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/gully-ui.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/draw.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/cattle.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/riddle-art.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/scenery.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/mumbai-art.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/dash.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/audio.js?v=9b19d1d8">
+<link rel="modulepreload" href="js/bot.js?v=9b19d1d8">
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="boot" class="boot"><b>Bhaada</b><span>Loading the tempo…</span></div>
-<script src="js/boot.js?v=66ccdf41"></script>
+<script src="js/boot.js?v=9b19d1d8"></script>
 <noscript><p class="boot">Bhaada needs JavaScript switched on.</p></noscript>
 
 <!-- the title card comes first, so its h1 is the first heading on the page -->
@@ -246,6 +247,6 @@
   <div class="btns"><button id="oopsCopy" class="btn ghost">Copy what happened</button><button id="oopsClose" class="btn ghost">Close</button></div>
 </div>
 
-<script type="module" src="js/main.js?v=66ccdf41"></script>
+<script type="module" src="js/main.js?v=9b19d1d8"></script>
 </body>
 </html>
