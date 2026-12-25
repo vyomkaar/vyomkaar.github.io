@@ -3,13 +3,13 @@
  * which also stamps the list below and names the cache after the build). A stamped file never changes under that
  * name, so it comes straight from the cache; fonts too. Pages, the manifest and icons go to the network first and ask
  * the server whether they changed, so a new version arrives whole. Only the game's own files are handled. */
-const CACHE = 'bhaada-e1c95cc9';
+const CACHE = 'bhaada-6d1f37cd';
 const FONTS = ['mukta-400', 'mukta-500', 'mukta-600', 'mukta-700', 'rozha-one-400', 'khand-500', 'khand-600', 'yatra-one-400']
   .flatMap((f) => [`fonts/${f}-latin.woff2`, `fonts/${f}-devanagari.woff2`]);   // latin-ext is stored when first used
 const FILES = ['./', 'style.css?v=ee700b59', 'fonts/fonts.css?v=64835bc1', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png',
-  'js/boot.js?v=d0ba2eff', 'js/main.js?v=d0ba2eff', 'js/cities.js?v=d0ba2eff', 'js/garage.js?v=d0ba2eff', 'js/daily.js?v=d0ba2eff', 'js/endless.js?v=d0ba2eff', 'js/mumbai.js?v=d0ba2eff', 'js/mumbai-art.js?v=d0ba2eff', 'js/world.js?v=d0ba2eff',
-  'js/jobs.js?v=d0ba2eff', 'js/tuning.js?v=d0ba2eff', 'js/draw.js?v=d0ba2eff', 'js/scenery.js?v=d0ba2eff', 'js/cattle.js?v=d0ba2eff', 'js/dash.js?v=d0ba2eff', 'js/audio.js?v=d0ba2eff', 'js/bot.js?v=d0ba2eff', 'js/crossing.js?v=d0ba2eff',
-  'js/riddle-art.js?v=d0ba2eff', 'js/gully.js?v=d0ba2eff', 'js/gully-ui.js?v=d0ba2eff', 'js/extras.js?v=d0ba2eff', 'js/festivals.js?v=d0ba2eff', 'js/lang.js?v=d0ba2eff', 'js/vendor/planck.mjs?v=49a686ad', 'about/', 'about/about.css?v=a91cd805', ...FONTS];
+  'js/boot.js?v=06519bb9', 'js/main.js?v=06519bb9', 'js/cities.js?v=06519bb9', 'js/garage.js?v=06519bb9', 'js/daily.js?v=06519bb9', 'js/endless.js?v=06519bb9', 'js/mumbai.js?v=06519bb9', 'js/mumbai-art.js?v=06519bb9', 'js/world.js?v=06519bb9',
+  'js/jobs.js?v=06519bb9', 'js/tuning.js?v=06519bb9', 'js/draw.js?v=06519bb9', 'js/scenery.js?v=06519bb9', 'js/cattle.js?v=06519bb9', 'js/dash.js?v=06519bb9', 'js/audio.js?v=06519bb9', 'js/bot.js?v=06519bb9', 'js/crossing.js?v=06519bb9',
+  'js/riddle-art.js?v=06519bb9', 'js/gully.js?v=06519bb9', 'js/gully-ui.js?v=06519bb9', 'js/extras.js?v=06519bb9', 'js/festivals.js?v=06519bb9', 'js/lang.js?v=06519bb9', 'js/vendor/planck.mjs?v=49a686ad', 'about/', 'about/about.css?v=a91cd805', ...FONTS];
 
 self.addEventListener('install', (e) => e.waitUntil(
   caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting())
